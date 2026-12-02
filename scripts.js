@@ -698,7 +698,7 @@ if (uUseTex == 1) {
 		}
 	}
 	let interiorView = false;
-	const PANEL_ORDER = ["length","width","size_axle","feature_oc","feature_ad","color" ,"feature_e","feature_i", "review", "submit", "sent"];
+	const PANEL_ORDER = ["length","width","size_axle","feature_oc","feature_ad","color","spare-mount","spare-tire","feature_e","feature_i", "review", "submit", "sent"];
 	let currentIndex = 0;
 	function setPanelByIndex(i) {
 		currentIndex = Math.max(0, Math.min(PANEL_ORDER.length - 1, i));

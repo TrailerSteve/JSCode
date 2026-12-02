@@ -403,12 +403,19 @@ let blackout = false;
     const proj = M4.perspective((45 * Math.PI) / 180, w / h, 0.05, 100.0);
     gl.uniformMatrix4fv(uProjection, false, proj);
   }
-  window.addEventListener("resize", resize);
-  resize();
+	window.addEventListener("resize", resize);
+  	resize();
 
-const btnRoofLines = document.getElementById("btnRoofLines");
-const btnBlackout = document.getElementById("btnBlackout");
-const btnRearFlare = document.getElementById("btnRearFlare");
+	const btnRoofLines = document.getElementById("btnRoofLines");
+	const btnBlackout = document.getElementById("btnBlackout");
+	const selRearFlare = document.getElementById("rear_flare");
+	if (selRearFlare) {
+  		selRearFlare.addEventListener("change", () => {
+    	rearFlare = selRearFlare.value !== "none";
+    	rearFlareLights = selRearFlare.value === "lights";
+    	rebuildMesh();
+  		});
+	}
 
 if (btnRoofLines) {
   btnRoofLines.checked = false;
@@ -646,7 +653,7 @@ function resetAllToDefaults() {
   // Feature checkboxes back to off (and their flags to match the boxes)
   if (btnRoofLines) { btnRoofLines.checked = false; showRoofLines = true; }
   if (btnBlackout)  { btnBlackout.checked = false;  blackout = false; }
-  if (btnRearFlare) { btnRearFlare.checked = false; rearFlare = false; }
+  if (selRearFlare) selRearFlare.value = "none"; rearFlare = false; rearFlareLights = false;
 
   // Clear ticks on the remaining (currently unwired) feature checkboxes too,
   // so Reset leaves no stale ticks behind
@@ -787,12 +794,13 @@ function fillReviewSummary() {
 
   // Left column: everything else.
   const left = [];
-  left.push(reviewRow("Size", document.getElementById("length-options").value + "' long x " + document.getElementById("width-options").value + '" wide', "length"));
-  left.push(reviewRow("Axle", (axleMode === "tandem" ? "Tandem" : "Single") + " — " + selectedText("axle_size"), "size_axle"));
-  left.push(reviewRow("Color", colorName, "color"));
-  left.push(reviewRow("Structure", "Floor: " + selectedText("oc_floor") + "  |  Wall: " + selectedText("oc_wall") + "  |  Roof: " + selectedText("oc_roof"), "feature_oc"));
-  left.push(reviewRow("Additional Height", selectedText("add_height"), "feature_ad"));
-  left.push(reviewRow("Extended Tongue", selectedText("ext_tongue"), "feature_e"));
+  	left.push(reviewRow("Size", document.getElementById("length-options").value + "' long x " + document.getElementById("width-options").value + '" wide', "length"));
+  	left.push(reviewRow("Axle", (axleMode === "tandem" ? "Tandem" : "Single") + " — " + selectedText("axle_size"), "size_axle"));
+  	left.push(reviewRow("Color", colorName, "color"));
+  	left.push(reviewRow("Structure", "Floor: " + selectedText("oc_floor") + "  |  Wall: " + selectedText("oc_wall") + "  |  Roof: " + selectedText("oc_roof"), "feature_oc"));
+  	left.push(reviewRow("Additional Height", selectedText("add_height"), "feature_ad"));
+	left.push(reviewRow("Rear Flare", selectedText("rear_flare"), "feature_e"));
+  	left.push(reviewRow("Extended Tongue", selectedText("ext_tongue"), "feature_e"));
 
   // Right column: the features, split in two.
   const right = [];
@@ -827,6 +835,7 @@ function buildSummaryText() {
     "Color: " + colorName,
     "Structure: Floor: " + selectedText("oc_floor") + " | Wall: " + selectedText("oc_wall") + " | Roof: " + selectedText("oc_roof"),
     "Additional Height: " + selectedText("add_height"),
+	  "Rear Flare: " + selectedText("rear_flare"),
     "Extended Tongue: " + selectedText("ext_tongue"),
     "Exterior Features: " + (exterior.length ? exterior.join(", ") : "None selected"),
     "Interior Features: " + (interior.length ? interior.join(", ") : "None selected")
@@ -1538,10 +1547,11 @@ let groundStart = 0, groundCount = 0;
 let rearFlareStart = 0, rearFlareCount = 0;
 let topFlareStart = 0, topFlareCount = 0;
 
-let axleMode = 'single';
-let rearFlare = false;
+	let axleMode = 'single';
+	let rearFlare = false;
+	let rearFlareLights = false;
 
-  function rebuildMesh() {
+	function rebuildMesh() {
     // Core dimensions
     const L = dims.lengthFt * UNITS_PER_FOOT;
     const W = dims.widthFt  * UNITS_PER_FOOT;

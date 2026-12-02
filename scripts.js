@@ -2495,8 +2495,8 @@ if (uUseTex == 1) {
 
 		// Spare tire — outside mount, camera side (+x wall), toward the rear.
 		// Built visible for now; the checkbox wiring comes next.
-		const spareX = (W * 0.5) + (tireW * 0.5) + 0.01;
-		const spareY = yB + H * 0.4;
+		const spareX = (W * 0.5) + (tireW * 0.8) + 0.02;
+		const spareY = yB + H * 0.3;
 		const spareZ = Math.max(axleZ - tireR * 2 - 0.05, zBack + tireR + 0.02);
 
 		spareTireStart = pos.length / 3;

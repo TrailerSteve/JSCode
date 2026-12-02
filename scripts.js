@@ -2258,30 +2258,28 @@ if (rearFlare) {
         );
         topFlareCount = (pos.length / 3) - topFlareStart;
     }
-// Rear flare lights: two small red lights on the rear face of the flare.
+// Rear flare lights: two small white lights on the underside of the flare, facing down.
 if (rearFlareLights) {
     flareLightsStart = pos.length / 3;
     const lightW = (4 / 12) * UNITS_PER_FOOT;      // 4" wide
-    const lightH = (1.5 / 12) * UNITS_PER_FOOT;    // 1.5" tall
     const lightMargin = (6 / 12) * UNITS_PER_FOOT; // 6" in from each side
-    const lightZ = flareZOuter - 0.002;             // just proud of the rear face
-    const lightY0 = (flareYOuterTop + flareYOuterBottom) / 2 - lightH / 2;
-    const lightY1 = (flareYOuterTop + flareYOuterBottom) / 2 + lightH / 2;
+    const lightYIn = flareYInnerBottom - 0.002;    // just below the underside, inner edge
+    const lightYOut = flareYOuterBottom - 0.002;   // just below the underside, outer edge
     // left light
     pushQuad(
-        [flareX0 + lightMargin, lightY0, lightZ],
-        [flareX0 + lightMargin, lightY1, lightZ],
-        [flareX0 + lightMargin + lightW, lightY1, lightZ],
-        [flareX0 + lightMargin + lightW, lightY0, lightZ],
-        [0, 0, -1]
+        [flareX0 + lightMargin, lightYIn, flareZInner],
+        [flareX0 + lightMargin, lightYOut, flareZOuter],
+        [flareX0 + lightMargin + lightW, lightYOut, flareZOuter],
+        [flareX0 + lightMargin + lightW, lightYIn, flareZInner],
+        flareBottomNormal
     );
     // right light
     pushQuad(
-        [flareX1 - lightMargin - lightW, lightY0, lightZ],
-        [flareX1 - lightMargin - lightW, lightY1, lightZ],
-        [flareX1 - lightMargin, lightY1, lightZ],
-        [flareX1 - lightMargin, lightY0, lightZ],
-        [0, 0, -1]
+        [flareX1 - lightMargin - lightW, lightYIn, flareZInner],
+        [flareX1 - lightMargin - lightW, lightYOut, flareZOuter],
+        [flareX1 - lightMargin, lightYOut, flareZOuter],
+        [flareX1 - lightMargin, lightYIn, flareZInner],
+        flareBottomNormal
     );
     flareLightsCount = (pos.length / 3) - flareLightsStart;
 }
@@ -3615,9 +3613,9 @@ if (!structurePreview){
     gl.uniform3f(uColor, ...ROOF);
     gl.drawArrays(gl.TRIANGLES, topFlareStart, topFlareCount);
   }
-// Rear flare lights: bright red, only when "Rear Flare with Lights" is picked
+// Rear flare lights: white, only when "Rear Flare with Lights" is picked
 if (flareLightsCount > 0) {
-  gl.uniform3f(uColor, 0.9, 0.05, 0.05);
+  gl.uniform3f(uColor, 0.95, 0.95, 0.9);
   gl.drawArrays(gl.TRIANGLES, flareLightsStart, flareLightsCount);
 }
 

@@ -1506,6 +1506,10 @@ if (uUseTex == 1) {
 	let tireLStart = 0, tireLCount = 0;
 	let rimLStart  = 0, rimLCount  = 0;
 	let hubLStart  = 0, hubLCount  = 0;
+	let spareTireStart = 0, spareTireCount = 0;
+	let spareRimStart = 0, spareRimCount = 0;
+	let spareHubStart = 0, spareHubCount = 0;
+	let spareMountStart = 0, spareMountCount = 0;
 	let fendRStart = 0, fendRCount = 0;
 	let fendLStart = 0, fendLCount = 0;
 	let tandemAxleStart = 0, tandemAxleCount = 0;
@@ -2488,6 +2492,26 @@ if (uUseTex == 1) {
 		addCurvedPlaneOverTireX(wheelXLeft + .01, axleZ, fenderR, fenderW, fenderYc + .07, 192);
 		addHalfDisc(xL - eps - .015, capY + .05, capZ, capR, 'x', 64, true);
 		fendLCount = (pos.length / 3) - fendLStart;
+
+		// Spare tire — outside mount, camera side (+x wall), toward the rear.
+		// Built visible for now; the checkbox wiring comes next.
+		const spareX = (W * 0.5) + (tireW * 0.5) + 0.02;
+		const spareY = yB + H * 0.62;
+		const spareZ = Math.max(axleZ - tireR * 2 - 0.05, zBack + tireR + 0.02);
+
+		spareTireStart = pos.length / 3;
+		addTireX(spareX, spareY, spareZ, rings, 64);
+		spareTireCount = (pos.length / 3) - spareTireStart;
+		spareRimStart = pos.length / 3;
+		addCylinder(spareX, spareY, spareZ, rimR, rimW, "x", 64);
+		spareRimCount = (pos.length / 3) - spareRimStart;
+		spareHubStart = pos.length / 3;
+		addDiscX(spareX + hubW * 0.5, spareY, spareZ, hubR, +1, 48);
+		addDiscX(spareX - hubW * 0.5, spareY, spareZ, hubR, -1, 48);
+		spareHubCount = (pos.length / 3) - spareHubStart;
+		spareMountStart = pos.length / 3;
+		addBox((W * 0.5) + 0.01, spareY, spareZ, 0.04, 0.05, 0.05);
+		spareMountCount = (pos.length / 3) - spareMountStart;
 
 		// Tandem Axle
 		tandemAxleStart = pos.length /3;
@@ -3656,6 +3680,16 @@ if (uUseTex == 1) {
 		gl.uniform3f(uColor, ...TONGUE);
 		gl.drawArrays(gl.TRIANGLES, tongueStart, tongueCount);
 		gl.uniform1f(uTwoSided, 0.0);
+
+		// spare tire (outside mount)
+		gl.uniform3f(uColor, ...TIRE_RUBBER);
+		gl.drawArrays(gl.TRIANGLES, spareTireStart, spareTireCount);
+		gl.uniform3f(uColor, ...RIM_BLACK);
+		gl.drawArrays(gl.TRIANGLES, spareRimStart, spareRimCount);
+		gl.uniform3f(uColor, ...HUB_STEEL);
+		gl.drawArrays(gl.TRIANGLES, spareHubStart, spareHubCount);
+		gl.uniform3f(uColor, ...TONGUE);
+		gl.drawArrays(gl.TRIANGLES, spareMountStart, spareMountCount);
 
 		// jack
 		gl.uniform1f(uTwoSided, 1);

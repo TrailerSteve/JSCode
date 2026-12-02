@@ -2258,29 +2258,25 @@ if (rearFlare) {
         );
         topFlareCount = (pos.length / 3) - topFlareStart;
     }
-// Rear flare lights: two small white lights on the underside of the flare, facing down.
+// Rear flare lights: two round white lights on the underside of the flare, facing down.
 if (rearFlareLights) {
     flareLightsStart = pos.length / 3;
-    const lightW = (4 / 12) * UNITS_PER_FOOT;      // 4" wide
+    const lightR = (2 / 12) * UNITS_PER_FOOT;      // 2" radius = 4" across
     const lightMargin = (6 / 12) * UNITS_PER_FOOT; // 6" in from each side
-    const lightYIn = flareYInnerBottom - 0.002;    // just below the underside, inner edge
-    const lightYOut = flareYOuterBottom - 0.002;   // just below the underside, outer edge
-    // left light
-    pushQuad(
-        [flareX0 + lightMargin, lightYIn, flareZInner],
-        [flareX0 + lightMargin, lightYOut, flareZOuter],
-        [flareX0 + lightMargin + lightW, lightYOut, flareZOuter],
-        [flareX0 + lightMargin + lightW, lightYIn, flareZInner],
-        flareBottomNormal
-    );
-    // right light
-    pushQuad(
-        [flareX1 - lightMargin - lightW, lightYIn, flareZInner],
-        [flareX1 - lightMargin - lightW, lightYOut, flareZOuter],
-        [flareX1 - lightMargin, lightYOut, flareZOuter],
-        [flareX1 - lightMargin, lightYIn, flareZInner],
-        flareBottomNormal
-    );
+    const lightY = (flareYInnerBottom + flareYOuterBottom) / 2 - 0.005; // just below the underside
+    const lightZc = (flareZInner + flareZOuter) / 2; // centered on the flare depth
+    const lightX = [flareX0 + lightMargin + lightR, flareX1 - lightMargin - lightR];
+    for (const cx of lightX) {
+        for (let i = 0; i < 16; i++) {
+            const a0 = (i / 16) * Math.PI * 2;
+            const a1 = ((i + 1) / 16) * Math.PI * 2;
+            pushTri(pos, nor,
+                [cx, lightY, lightZc],
+                [cx + lightR * Math.cos(a0), lightY, lightZc + lightR * Math.sin(a0)],
+                [cx + lightR * Math.cos(a1), lightY, lightZc + lightR * Math.sin(a1)],
+                [0, -1, 0]);
+        }
+    }
     flareLightsCount = (pos.length / 3) - flareLightsStart;
 }
     bottomStart = pos.length / 3;

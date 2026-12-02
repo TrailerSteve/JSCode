@@ -3224,7 +3224,7 @@ if (uUseTex == 1) {
 		const is102Wide = (W === 102);
 
 		const singleAllowed = (L <= 14) && !is102Wide;
-		const tandemAllowed = (L !== 8) && (W !== 60);
+		const tandemAllowed = (L !== 8) && (W !== 60 || L === 10);
 
 		if (singleCard) {
 			singleCard.classList.toggle("is-disabled", !singleAllowed);
@@ -3259,15 +3259,15 @@ if (uUseTex == 1) {
 	applyAxleRulesForLength();
 
 	const LENGTH_TO_WIDTHS = {
-		8: [60],
+		8: [60, 72],
 		10: [60, 72, 84],
-		12: [60, 72, 84],
-		14: [84, 102],
-		16: [84, 102],
+		12: [60, 72, 84, 102],
+		14: [72, 84, 102],
+		16: [72, 84, 102],
 		18: [84, 102],
 		20: [84, 102],
 		22: [84, 102],
-		24: [84, 102],
+		24: [102],
 	};
 
 	function applyWidthFilterForLength() {

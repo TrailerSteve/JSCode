@@ -913,6 +913,11 @@ if (uUseTex == 1) {
 	const ocWallSel  = document.getElementById("oc_wall");
 	const ocRoofSel  = document.getElementById("oc_roof");
 	const extTongueSel = document.getElementById("ext_tongue");
+	if (extTongueSel) {
+		extTongueSel.addEventListener("change", () => {
+		rebuildMesh();
+		});
+	}
 	const ALL_WIDTH_OPTIONS = Array.from(widthSelect.options).map(opt => ({value: String(opt.value), text: opt.textContent}));
 
 	const BASE_HEIGHT_IN = 72;
@@ -1603,7 +1608,8 @@ if (uUseTex == 1) {
 		// Tongue beams and attach points
 		const beamThick = 0.1 * UNITS_PER_FOOT;
 		const beamTall  = 0.3 * UNITS_PER_FOOT;
-		const tongueLenFt = 2;
+		const extIn = extTongueSel ? (Number((extTongueSel.value || "none").replace("in", "")) || 0) : 0;
+		const tongueLenFt = 2 + extIn / 12;
 		const tongueLen = tongueLenFt * UNITS_PER_FOOT;
 		const attachInset = W * 0.08;
 		const leftBase  = [xL + .01, yB + beamTall * -0.2, zNoseBase - 0.3];

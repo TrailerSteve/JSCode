@@ -1612,8 +1612,8 @@ if (uUseTex == 1) {
 		// Tongue beams and attach points
 		const beamThick = 0.1 * UNITS_PER_FOOT;
 		const beamTall  = 0.3 * UNITS_PER_FOOT;
-		const extIn = extTongueSel ? (Number((extTongueSel.value || "none").replace("in", "")) || 0) : 0;
-		const tongueLenFt = 2 + extIn / 12;
+		const totalIn = extTongueSel ? (Number((extTongueSel.value || "none").replace("in", "")) || 0) : 0;
+		const tongueLenFt = totalIn > 0 ? (totalIn / 12) - Nft : 2;
 		const tongueLen = tongueLenFt * UNITS_PER_FOOT;
 		const attachInset = W * 0.08;
 		const leftBase  = [xL + .01, yB + beamTall * -0.2, zNoseBase - 0.3];

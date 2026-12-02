@@ -2498,7 +2498,7 @@ if (uUseTex == 1) {
 		const spareX = (W * 0.5) + (tireW * 0.4) + 0.02;
 		const spareY = yB + H * 0.3;
 		const fenderRear = (axleMode === "tandem" ? axleZ + 0.1 : axleZ) - fenderR;
-		const spareZ = (fenderRear + zBack) / 2;
+		const spareZ = Math.max((fenderRear + zBack) / 2, zBack + tireR + 0.05);
 
 		spareTireStart = pos.length / 3;
 		addTireX(spareX, spareY, spareZ, rings, 64);

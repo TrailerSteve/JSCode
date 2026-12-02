@@ -1909,7 +1909,7 @@ let rearFlareStart = 0, rearFlareCount = 0;
     const groundSize = 20.0;
 
     //Rear Flare
-    const rearFlareDepth = .5 * UNITS_PER_FOOT;
+    const rearFlareDepth = .75 * UNITS_PER_FOOT;
     const rearFlareDrop = (.01 / 12) * UNITS_PER_FOOT;
     const rearFlareThickness = (2.5 / 12) * UNITS_PER_FOOT;
     const rearFlareSideOverhang = dims.widthFt*.000099999;

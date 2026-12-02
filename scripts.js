@@ -2497,7 +2497,8 @@ if (uUseTex == 1) {
 		// Built visible for now; the checkbox wiring comes next.
 		const spareX = (W * 0.5) + (tireW * 0.4) + 0.02;
 		const spareY = yB + H * 0.3;
-		const spareZ = Math.max(axleZ - tireR * 2 + 0.05, zBack + tireR + 0.02);
+		const fenderRear = (axleMode === "tandem" ? axleZ + 0.1 : axleZ) - fenderR;
+		const spareZ = (fenderRear + zBack) / 2;
 
 		spareTireStart = pos.length / 3;
 		addTireX(spareX, spareY, spareZ, rings, 64);

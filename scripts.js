@@ -432,15 +432,6 @@ if (btnBlackout) {
   });
 }
 
-if (btnRearFlare) {
-    btnRearFlare.checked = false;
-
-    btnRearFlare.addEventListener("change", () => {
-        rearFlare = btnRearFlare.checked;
-        rebuildMesh();
-    });
-}
-
 // Debug button (hidden): toggles roof lines the same way the checkbox does,
 // but wired here in JS so it doesn't rely on a global variable.
 const btnRoofLinesDbg = document.getElementById("btnRoofLinesDbg");

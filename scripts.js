@@ -671,6 +671,11 @@ if (uUseTex == 1) {
 		// Color highlight back to the silver card
 		document.querySelectorAll(".color-option").forEach(b => b.classList.remove("is-selected"));
 		document.querySelector(".color-option[data-color='silver']")?.classList.add("is-selected");
+		
+		// Spare mount back to the outside wall, camera side
+        sparePos = "wall-or";
+    	document.querySelectorAll(".spare-option").forEach(b => b.classList.remove("is-selected"));
+        document.querySelector('.spare-option[data-spare="wall-or"]')?.classList.add("is-selected");
 
 		if (typeof applyAxleRulesForLength === "function") applyAxleRulesForLength();
 
@@ -759,6 +764,21 @@ if (uUseTex == 1) {
 		feature_spare_inside: "Spare Tire Mount (Inside)"
 	};
 
+	// Spare mount positions -> the words to show in the summary.
+    const SPARE_LABELS = {
+        "tongue-l": "Tongue (Left)",
+        "tongue-r": "Tongue (Right)",
+        "nose-il": "Inside of Nose (Left)",
+        "nose-ir": "Inside of Nose (Right)",
+        "nose-ol": "Outside of Nose (Left)",
+        "nose-or": "Outside of Nose (Right)",
+        "wall-il": "Inside of Wall (Left)",
+        "wall-ir": "Inside of Wall (Right)",
+        "wall-ol": "Outside of Wall (Left)",
+        "wall-or": "Outside of Wall (Right)",
+        "compartment": "Recessed Tire Compartment (Interior)"
+    };
+
 	// Build the build summary and put it in the Review panel.
 	// One summary row: label + value on the left, Edit button on the right.
 	// "goto" is the wizard step the Edit button jumps back to.
@@ -792,6 +812,7 @@ if (uUseTex == 1) {
 		left.push(reviewRow("Additional Height", selectedText("add_height"), "feature_ad"));
 		left.push(reviewRow("Rear Flare", selectedText("rear_flare"), "feature_e"));
 		left.push(reviewRow("Extended Tongue", selectedText("ext_tongue"), "feature_e"));
+		left.push(reviewRow("Spare Tire Mount", SPARE_LABELS[sparePos] || "Outside of Wall (Right)", "spare"));
 
 		// Right column: the features, split in two.
 		const right = [];
@@ -828,6 +849,7 @@ if (uUseTex == 1) {
 			"Additional Height: " + selectedText("add_height"),
 			"Rear Flare: " + selectedText("rear_flare"),
 			"Extended Tongue: " + selectedText("ext_tongue"),
+			"Spare Tire Mount: " + (SPARE_LABELS[sparePos] || "Outside of Wall (Right)"),
 			"Exterior Features: " + (exterior.length ? exterior.join(", ") : "None selected"),
 			"Interior Features: " + (interior.length ? interior.join(", ") : "None selected")
 		].join("\n");
@@ -1551,6 +1573,7 @@ if (uUseTex == 1) {
 	let axleMode = 'single';
 	let rearFlare = false;
 	let rearFlareLights = false;
+	let sparePos = "wall-or";
 
 	function rebuildMesh() {
 		// Core dimensions
@@ -2493,12 +2516,26 @@ if (uUseTex == 1) {
 		addHalfDisc(xL - eps - .015, capY + .05, capZ, capR, 'x', 64, true);
 		fendLCount = (pos.length / 3) - fendLStart;
 
-		// Spare tire — outside mount, camera side (+x wall), toward the rear.
-		// Built visible for now; the checkbox wiring comes next.
-		const spareX = (W * 0.5) + (tireW * 0.4) + 0.02;
-		const spareY = yB + H * 0.3;
-		const spareZ = Math.max(axleZ - tireR * 2 - 0.01, zBack + tireR + 0.05);
-
+        // Spare tire — position comes from sparePos, set by the Spare Tire Mount buttons.
+        // Default is wall-or: outside mount, camera side (+x wall), toward the rear.
+        // Built visible for now; the checkbox wiring comes next.
+        const rearZ = Math.max(axleZ - tireR * 2 - 0.01, zBack + tireR + 0.05);
+        const wallY = yB + H * 0.3;
+        const beamTopY = yB + beamTall * 0.3;
+        const tongueZ = zNoseBase + tongueLen * 0.5;
+        let spareX, spareY, spareZ, bracketX, bracketY;
+        if (sparePos === "wall-ol") {spareX = xL - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL - 0.01; bracketY = wallY;}
+		else if (sparePos === "wall-il") {spareX = xL + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL + 0.01; bracketY = wallY;} 
+		else if (sparePos === "wall-ir") {spareX = xR - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR - 0.01; bracketY = wallY;} 
+		else if (sparePos === "nose-ol") {spareX = xL - tireW * 0.4 - 0.02; spareY = wallY; spareZ = zNoseBase + tireR * 0.1; bracketX = xL - 0.01; bracketY = wallY;}
+		else if (sparePos === "nose-or") {spareX = xR + tireW * 0.4 + 0.02; spareY = wallY; spareZ = zNoseBase + tireR * 0.1; bracketX = xR + 0.01; bracketY = wallY;}
+		else if (sparePos === "nose-il") {spareX = xL + tireW * 0.4 + 0.02; spareY = wallY; spareZ = zNoseBase - tireR * 0.5; bracketX = xL + 0.01; bracketY = wallY;}
+		else if (sparePos === "nose-ir") {spareX = xR - tireW * 0.4 - 0.02; spareY = wallY; spareZ = zNoseBase - tireR * 0.5; bracketX = xR - 0.01; bracketY = wallY;}
+		else if (sparePos === "tongue-l") {spareX = -(tireW * 0.5 + 0.1); spareY = beamTopY + tireR; spareZ = tongueZ; bracketX = spareX; bracketY = beamTopY;}
+		else if (sparePos === "tongue-r") {spareX = tireW * 0.5 + 0.1; spareY = beamTopY + tireR; spareZ = tongueZ; bracketX = spareX; bracketY = beamTopY;}
+		else if (sparePos === "compartment") {spareX = 0; spareY = yB + tireR; spareZ = zBack + tireR + 0.05; bracketX = 0; bracketY = yB + 0.02;}
+		else {spareX = xR + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR + 0.01; bracketY = wallY;}
+		
 		spareTireStart = pos.length / 3;
 		addTireX(spareX, spareY, spareZ, rings, 64);
 		spareTireCount = (pos.length / 3) - spareTireStart;
@@ -2510,7 +2547,7 @@ if (uUseTex == 1) {
 		addDiscX(spareX - hubW * 0.5, spareY, spareZ, hubR, -1, 48);
 		spareHubCount = (pos.length / 3) - spareHubStart;
 		spareMountStart = pos.length / 3;
-		addBox((W * 0.5) + 0.01, spareY, spareZ, 0.04, 0.05, 0.05);
+		addBox(bracketX, bracketY, spareZ, 0.04, 0.05, 0.05);
 		spareMountCount = (pos.length / 3) - spareMountStart;
 
 		// Tandem Axle
@@ -3145,6 +3182,15 @@ if (uUseTex == 1) {
 		console.log('Axle mode set by cards:', axleMode);
 		// updateFloorOcForAxle(); Needed Later
 	}
+	function setSparePos(pos) {
+        sparePos = pos || "wall-or";
+        // update card selection UI
+        document.querySelectorAll(".spare-option").forEach(b => {
+                b.classList.toggle("is-selected", b.dataset.spare === sparePos);
+        });
+        console.log("Spare mount set by cards:", sparePos);
+        rebuildMesh();
+	}
 
 	// Debug
 	console.assert(typeof axleMode === 'string', 'axleMode initialized before use');
@@ -3333,6 +3379,8 @@ if (uUseTex == 1) {
 	ocRoofSel?.addEventListener("change", rebuildMesh);
 	// click behavior for cards
 	axleButtons.forEach(b => {b.addEventListener('click', () => setAxleMode(b.dataset.axle));});
+	// SPARE MOUNT BUTTON LISTENER
+    document.querySelectorAll(".spare-option").forEach(btn => {btn.addEventListener("click", () => setSparePos(btn.dataset.spare));});
 
 	// COLOR BUTTON LISTENER
 	document.querySelectorAll(".color-option").forEach(btn => {

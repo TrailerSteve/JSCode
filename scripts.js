@@ -1573,7 +1573,7 @@ if (uUseTex == 1) {
 	let axleMode = 'single';
 	let rearFlare = false;
 	let rearFlareLights = false;
-	let sparePos = "wall-or";
+	let sparePos = null;
 
 	function rebuildMesh() {
 		// Core dimensions
@@ -3183,7 +3183,13 @@ if (uUseTex == 1) {
 		// updateFloorOcForAxle(); Needed Later
 	}
 	function setSparePos(pos) {
-        sparePos = pos || "wall-or";
+        function setSparePos(pos) {
+			// Clicking the same card again turns the mount off.
+			if (pos && pos === sparePos) {
+				sparePos = null;
+			} else {
+				sparePos = pos || null;
+			}
         // update card selection UI
         document.querySelectorAll(".spare-option").forEach(b => {
                 b.classList.toggle("is-selected", b.dataset.spare === sparePos);

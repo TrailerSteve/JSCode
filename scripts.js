@@ -3183,13 +3183,12 @@ if (uUseTex == 1) {
 		// updateFloorOcForAxle(); Needed Later
 	}
 	function setSparePos(pos) {
-        function setSparePos(pos) {
-			// Clicking the same card again turns the mount off.
-			if (pos && pos === sparePos) {
-				sparePos = null;
-			} else {
-				sparePos = pos || null;
-			}
+		// Clicking the same card again turns the mount off.
+		if (pos && pos === sparePos) {
+			sparePos = null;
+		} else {
+			sparePos = pos || null;
+		}
         // update card selection UI
         document.querySelectorAll(".spare-option").forEach(b => {
                 b.classList.toggle("is-selected", b.dataset.spare === sparePos);

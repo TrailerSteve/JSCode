@@ -1291,7 +1291,20 @@ if (uUseTex == 1) {
 
 		}
 	}
-
+	// Rotate the vertices added since `start` around the Y axis through (cx, cz).
+	// Used to lay a spare flat against the angled V-nose walls.
+	function rotateRangeY(start, cx, cz, angle) {
+		const cos = Math.cos(angle), sin = Math.sin(angle);
+		for (let i = start; i < pos.length / 3; i++) {
+			const dx = pos[i*3] - cx, dz = pos[i*3+2] - cz;
+			pos[i*3]   = cx + dx * cos + dz * sin;
+			pos[i*3+2] = cz - dx * sin + dz * cos;
+			const nx = nor[i*3], nz = nor[i*3+2];
+			nor[i*3]   = nx * cos + nz * sin;
+			nor[i*3+2] = -nx * sin + nz * cos;
+		}
+	}
+	
 	function addHalfDisc(cx, cy, cz, r, axis='x', seg=32, flip=false){
 		// build a TRIANGLE FAN: center -> rim i -> rim i+1
 		const center = [cx, cy, cz];
@@ -2526,37 +2539,58 @@ if (uUseTex == 1) {
 		const wallY = yB + H * 0.3;
 		const beamTopY = yB + beamTall * 0.3;
 		const tongueZ = zNoseBase + tongueLen * 0.5;
+		
+		// Nose mounts sit inline with the angled V-nose walls: centered on the
+		// wall midpoint, offset along the wall normal, rotated to match the wall.
+		const noseMidL = {x: xL * 0.5, z: (zNoseBase + zApex) * 0.5};
+		const noseMidR = {x: xR * 0.5, z: (zNoseBase + zApex) * 0.5};
+		const noseGap = tireW * 0.5 + 0.02;
 		const spareSpots = spareMounts.map(mount => {
-			let spareX, spareY, spareZ, bracketX, bracketY;
+			let spareX, spareY, spareZ, bracketX, bracketY, bracketZ, rotY = 0;
 			if (mount === "wall-ol") {spareX = xL - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL - 0.01; bracketY = wallY;}
 			else if (mount === "wall-il") {spareX = xL + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL + 0.01; bracketY = wallY;}
 			else if (mount === "wall-ir") {spareX = xR - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR - 0.01; bracketY = wallY;}
-			else if (mount === "nose-ol") {spareX = xL - tireW * 0.4 - 0.02; spareY = wallY; spareZ = zNoseBase + tireR * 0.1; bracketX = xL - 0.01; bracketY = wallY;}
-			else if (mount === "nose-or") {spareX = xR + tireW * 0.4 + 0.02; spareY = wallY; spareZ = zNoseBase + tireR * 0.1; bracketX = xR + 0.01; bracketY = wallY;}
-			else if (mount === "nose-il") {spareX = xL + tireW * 0.4 + 0.02; spareY = wallY; spareZ = zNoseBase - tireR * 0.5; bracketX = xL + 0.01; bracketY = wallY;}
-			else if (mount === "nose-ir") {spareX = xR - tireW * 0.4 - 0.02; spareY = wallY; spareZ = zNoseBase - tireR * 0.5; bracketX = xR - 0.01; bracketY = wallY;}
+			else if (mount === "nose-ol") {spareX = noseMidL.x + nNoseL[0] * noseGap; spareY = wallY; spareZ = noseMidL.z + nNoseL[2] * noseGap; bracketX = noseMidL.x; bracketY = wallY; bracketZ = noseMidL.z; rotY = Math.atan2(-W * 0.5, -N);}
+			else if (mount === "nose-or") {spareX = noseMidR.x + nNoseR[0] * noseGap; spareY = wallY; spareZ = noseMidR.z + nNoseR[2] * noseGap; bracketX = noseMidR.x; bracketY = wallY; bracketZ = noseMidR.z; rotY = Math.atan2(-W * 0.5, N);}
+			else if (mount === "nose-il") {spareX = noseMidL.x - nNoseL[0] * noseGap; spareY = wallY; spareZ = noseMidL.z - nNoseL[2] * noseGap; bracketX = noseMidL.x; bracketY = wallY; bracketZ = noseMidL.z; rotY = Math.atan2(-W * 0.5, -N);}
+			else if (mount === "nose-ir") {spareX = noseMidR.x - nNoseR[0] * noseGap; spareY = wallY; spareZ = noseMidR.z - nNoseR[2] * noseGap; bracketX = noseMidR.x; bracketY = wallY; bracketZ = noseMidR.z; rotY = Math.atan2(-W * 0.5, N);}
 			else if (mount === "tongue-l") {spareX = -(tireW * 0.5 + 0.1); spareY = beamTopY + tireR; spareZ = tongueZ; bracketX = spareX; bracketY = beamTopY;}
 			else if (mount === "tongue-r") {spareX = tireW * 0.5 + 0.1; spareY = beamTopY + tireR; spareZ = tongueZ; bracketX = spareX; bracketY = beamTopY;}
 			else if (mount === "compartment") {spareX = 0; spareY = yB + tireR; spareZ = zBack + tireR + 0.05; bracketX = 0; bracketY = yB + 0.02;}
 			else {spareX = xR + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR + 0.01; bracketY = wallY;}
-			return {spareX, spareY, spareZ, bracketX, bracketY};
+			if (bracketZ === undefined) bracketZ = spareZ;
+			return {spareX, spareY, spareZ, bracketX, bracketY, bracketZ, rotY};
 		});
-		
+
 		// Build part by part so each draw range covers every spare.
 		spareTireStart = pos.length / 3;
-		spareSpots.forEach(spot => addTireX(spot.spareX, spot.spareY, spot.spareZ, rings, 64));
+		spareSpots.forEach(spot => {
+			const start = pos.length / 3;
+			addTireX(spot.spareX, spot.spareY, spot.spareZ, rings, 64);
+			if (spot.rotY) rotateRangeY(start, spot.spareX, spot.spareZ, spot.rotY);
+		});
 		spareTireCount = (pos.length / 3) - spareTireStart;
 		spareRimStart = pos.length / 3;
-		spareSpots.forEach(spot => addCylinder(spot.spareX, spot.spareY, spot.spareZ, rimR, rimW, "x", 64));
+		spareSpots.forEach(spot => {
+			const start = pos.length / 3;
+			addCylinder(spot.spareX, spot.spareY, spot.spareZ, rimR, rimW, "x", 64);
+			if (spot.rotY) rotateRangeY(start, spot.spareX, spot.spareZ, spot.rotY);
+		});
 		spareRimCount = (pos.length / 3) - spareRimStart;
 		spareHubStart = pos.length / 3;
 		spareSpots.forEach(spot => {
+			const start = pos.length / 3;
 			addDiscX(spot.spareX + hubW * 0.5, spot.spareY, spot.spareZ, hubR, +1, 48);
 			addDiscX(spot.spareX - hubW * 0.5, spot.spareY, spot.spareZ, hubR, -1, 48);
+			if (spot.rotY) rotateRangeY(start, spot.spareX, spot.spareZ, spot.rotY);
 		});
 		spareHubCount = (pos.length / 3) - spareHubStart;
 		spareMountStart = pos.length / 3;
-		spareSpots.forEach(spot => addBox(spot.bracketX, spot.bracketY, spot.spareZ, 0.04, 0.05, 0.05));
+		spareSpots.forEach(spot => {
+			const start = pos.length / 3;
+			addBox(spot.bracketX, spot.bracketY, spot.bracketZ, 0.04, 0.05, 0.05);
+			if (spot.rotY) rotateRangeY(start, spot.bracketX, spot.bracketZ, spot.rotY);
+		});
 		spareMountCount = (pos.length / 3) - spareMountStart;
 
 		// Tandem Axle

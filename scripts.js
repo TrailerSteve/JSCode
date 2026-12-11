@@ -673,7 +673,7 @@ if (uUseTex == 1) {
 		document.querySelector(".color-option[data-color='silver']")?.classList.add("is-selected");
 		
 		// Spare mount back to the outside wall, camera side
-        sparePos = "wall-or";
+        let spareMounts = [];
     	document.querySelectorAll(".spare-option").forEach(b => b.classList.remove("is-selected"));
         document.querySelector('.spare-option[data-spare="wall-or"]')?.classList.add("is-selected");
 
@@ -1573,7 +1573,7 @@ if (uUseTex == 1) {
 	let axleMode = 'single';
 	let rearFlare = false;
 	let rearFlareLights = false;
-	let sparePos = null;
+	let spareMounts = [];
 
 	function rebuildMesh() {
 		// Core dimensions
@@ -3182,19 +3182,20 @@ if (uUseTex == 1) {
 		console.log('Axle mode set by cards:', axleMode);
 		// updateFloorOcForAxle(); Needed Later
 	}
-	function setSparePos(pos) {
-		// Clicking the same card again turns the mount off.
-		if (pos && pos === sparePos) {
-			sparePos = null;
+	function toggleSpareMount(mount) {
+		// Multi-select: click a card to add that mount, click it again to remove it.
+		if (spareMounts.includes(mount)) {
+			spareMounts = spareMounts.filter(m => m !== mount);
 		} else {
-			sparePos = pos || null;
+			spareMounts.push(mount);
 		}
-        // update card selection UI
-        document.querySelectorAll(".spare-option").forEach(b => {
-                b.classList.toggle("is-selected", b.dataset.spare === sparePos);
-        });
-        console.log("Spare mount set by cards:", sparePos);
-        rebuildMesh();
+		updateSpareCards();
+		console.log("Spare mounts selected:", spareMounts);
+		rebuildMesh();
+	}
+
+	function updateSpareCards() {
+		document.querySelectorAll(".spare-option").forEach(b => {b.classList.toggle("is-selected", spareMounts.includes(b.dataset.spare));});
 	}
 
 	// Debug
@@ -3385,7 +3386,7 @@ if (uUseTex == 1) {
 	// click behavior for cards
 	axleButtons.forEach(b => {b.addEventListener('click', () => setAxleMode(b.dataset.axle));});
 	// SPARE MOUNT BUTTON LISTENER
-    document.querySelectorAll(".spare-option").forEach(btn => {btn.addEventListener("click", () => setSparePos(btn.dataset.spare));});
+    document.querySelectorAll(".spare-option").forEach(btn => {btn.addEventListener("click", () => { if (!btn.classList.contains("is-disabled")) toggleSpareMount(btn.dataset.spare); });});
 
 	// COLOR BUTTON LISTENER
 	document.querySelectorAll(".color-option").forEach(btn => {

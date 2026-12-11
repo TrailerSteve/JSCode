@@ -673,9 +673,8 @@ if (uUseTex == 1) {
 		document.querySelector(".color-option[data-color='silver']")?.classList.add("is-selected");
 		
 		// Spare mount back to the outside wall, camera side
-        let spareMounts = [];
-    	document.querySelectorAll(".spare-option").forEach(b => b.classList.remove("is-selected"));
-        document.querySelector('.spare-option[data-spare="wall-or"]')?.classList.add("is-selected");
+        spareMounts = [];
+		document.querySelectorAll(".spare-option").forEach(b => b.classList.remove("is-selected"));
 
 		if (typeof applyAxleRulesForLength === "function") applyAxleRulesForLength();
 
@@ -779,6 +778,12 @@ if (uUseTex == 1) {
         "compartment": "Recessed Tire Compartment (Interior)"
     };
 
+	// The selected mounts as words for the summary, in card order.
+	function spareMountSummary() {
+		const picked = Object.keys(SPARE_LABELS).filter(k => spareMounts.includes(k));
+		return picked.length ? picked.map(k => SPARE_LABELS[k]).join(", ") : "None";
+	}
+
 	// Build the build summary and put it in the Review panel.
 	// One summary row: label + value on the left, Edit button on the right.
 	// "goto" is the wizard step the Edit button jumps back to.
@@ -812,7 +817,7 @@ if (uUseTex == 1) {
 		left.push(reviewRow("Additional Height", selectedText("add_height"), "feature_ad"));
 		left.push(reviewRow("Rear Flare", selectedText("rear_flare"), "feature_e"));
 		left.push(reviewRow("Extended Tongue", selectedText("ext_tongue"), "feature_e"));
-		left.push(reviewRow("Spare Tire Mount", SPARE_LABELS[sparePos] || "Outside of Wall (Right)", "spare"));
+		left.push(reviewRow("Spare Tire Mount", spareMountSummary(), "spare"));
 
 		// Right column: the features, split in two.
 		const right = [];
@@ -849,7 +854,7 @@ if (uUseTex == 1) {
 			"Additional Height: " + selectedText("add_height"),
 			"Rear Flare: " + selectedText("rear_flare"),
 			"Extended Tongue: " + selectedText("ext_tongue"),
-			"Spare Tire Mount: " + (SPARE_LABELS[sparePos] || "Outside of Wall (Right)"),
+			"Spare Tire Mount: " + spareMountSummary(),
 			"Exterior Features: " + (exterior.length ? exterior.join(", ") : "None selected"),
 			"Interior Features: " + (interior.length ? interior.join(", ") : "None selected")
 		].join("\n");
@@ -2516,38 +2521,42 @@ if (uUseTex == 1) {
 		addHalfDisc(xL - eps - .015, capY + .05, capZ, capR, 'x', 64, true);
 		fendLCount = (pos.length / 3) - fendLStart;
 
-        // Spare tire — position comes from sparePos, set by the Spare Tire Mount buttons.
-        // Default is wall-or: outside mount, camera side (+x wall), toward the rear.
-        // Built visible for now; the checkbox wiring comes next.
-        const rearZ = Math.max(axleZ - tireR * 2 - 0.01, zBack + tireR + 0.05);
-        const wallY = yB + H * 0.3;
-        const beamTopY = yB + beamTall * 0.3;
-        const tongueZ = zNoseBase + tongueLen * 0.5;
-        let spareX, spareY, spareZ, bracketX, bracketY;
-        if (sparePos === "wall-ol") {spareX = xL - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL - 0.01; bracketY = wallY;}
-		else if (sparePos === "wall-il") {spareX = xL + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL + 0.01; bracketY = wallY;} 
-		else if (sparePos === "wall-ir") {spareX = xR - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR - 0.01; bracketY = wallY;} 
-		else if (sparePos === "nose-ol") {spareX = xL - tireW * 0.4 - 0.02; spareY = wallY; spareZ = zNoseBase + tireR * 0.1; bracketX = xL - 0.01; bracketY = wallY;}
-		else if (sparePos === "nose-or") {spareX = xR + tireW * 0.4 + 0.02; spareY = wallY; spareZ = zNoseBase + tireR * 0.1; bracketX = xR + 0.01; bracketY = wallY;}
-		else if (sparePos === "nose-il") {spareX = xL + tireW * 0.4 + 0.02; spareY = wallY; spareZ = zNoseBase - tireR * 0.5; bracketX = xL + 0.01; bracketY = wallY;}
-		else if (sparePos === "nose-ir") {spareX = xR - tireW * 0.4 - 0.02; spareY = wallY; spareZ = zNoseBase - tireR * 0.5; bracketX = xR - 0.01; bracketY = wallY;}
-		else if (sparePos === "tongue-l") {spareX = -(tireW * 0.5 + 0.1); spareY = beamTopY + tireR; spareZ = tongueZ; bracketX = spareX; bracketY = beamTopY;}
-		else if (sparePos === "tongue-r") {spareX = tireW * 0.5 + 0.1; spareY = beamTopY + tireR; spareZ = tongueZ; bracketX = spareX; bracketY = beamTopY;}
-		else if (sparePos === "compartment") {spareX = 0; spareY = yB + tireR; spareZ = zBack + tireR + 0.05; bracketX = 0; bracketY = yB + 0.02;}
-		else {spareX = xR + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR + 0.01; bracketY = wallY;}
+		// Spare tires — one per selected mount in spareMounts (empty list = none).
+		const rearZ = Math.max(axleZ - tireR * 2 - 0.01, zBack + tireR + 0.05);
+		const wallY = yB + H * 0.3;
+		const beamTopY = yB + beamTall * 0.3;
+		const tongueZ = zNoseBase + tongueLen * 0.5;
+		const spareSpots = spareMounts.map(mount => {
+			let spareX, spareY, spareZ, bracketX, bracketY;
+			if (mount === "wall-ol") {spareX = xL - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL - 0.01; bracketY = wallY;}
+			else if (mount === "wall-il") {spareX = xL + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL + 0.01; bracketY = wallY;}
+			else if (mount === "wall-ir") {spareX = xR - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR - 0.01; bracketY = wallY;}
+			else if (mount === "nose-ol") {spareX = xL - tireW * 0.4 - 0.02; spareY = wallY; spareZ = zNoseBase + tireR * 0.1; bracketX = xL - 0.01; bracketY = wallY;}
+			else if (mount === "nose-or") {spareX = xR + tireW * 0.4 + 0.02; spareY = wallY; spareZ = zNoseBase + tireR * 0.1; bracketX = xR + 0.01; bracketY = wallY;}
+			else if (mount === "nose-il") {spareX = xL + tireW * 0.4 + 0.02; spareY = wallY; spareZ = zNoseBase - tireR * 0.5; bracketX = xL + 0.01; bracketY = wallY;}
+			else if (mount === "nose-ir") {spareX = xR - tireW * 0.4 - 0.02; spareY = wallY; spareZ = zNoseBase - tireR * 0.5; bracketX = xR - 0.01; bracketY = wallY;}
+			else if (mount === "tongue-l") {spareX = -(tireW * 0.5 + 0.1); spareY = beamTopY + tireR; spareZ = tongueZ; bracketX = spareX; bracketY = beamTopY;}
+			else if (mount === "tongue-r") {spareX = tireW * 0.5 + 0.1; spareY = beamTopY + tireR; spareZ = tongueZ; bracketX = spareX; bracketY = beamTopY;}
+			else if (mount === "compartment") {spareX = 0; spareY = yB + tireR; spareZ = zBack + tireR + 0.05; bracketX = 0; bracketY = yB + 0.02;}
+			else {spareX = xR + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR + 0.01; bracketY = wallY;}
+			return {spareX, spareY, spareZ, bracketX, bracketY};
+		});
 		
+		// Build part by part so each draw range covers every spare.
 		spareTireStart = pos.length / 3;
-		addTireX(spareX, spareY, spareZ, rings, 64);
+		spareSpots.forEach(spot => addTireX(spot.spareX, spot.spareY, spot.spareZ, rings, 64));
 		spareTireCount = (pos.length / 3) - spareTireStart;
 		spareRimStart = pos.length / 3;
-		addCylinder(spareX, spareY, spareZ, rimR, rimW, "x", 64);
+		spareSpots.forEach(spot => addCylinder(spot.spareX, spot.spareY, spot.spareZ, rimR, rimW, "x", 64));
 		spareRimCount = (pos.length / 3) - spareRimStart;
 		spareHubStart = pos.length / 3;
-		addDiscX(spareX + hubW * 0.5, spareY, spareZ, hubR, +1, 48);
-		addDiscX(spareX - hubW * 0.5, spareY, spareZ, hubR, -1, 48);
+		spareSpots.forEach(spot => {
+			addDiscX(spot.spareX + hubW * 0.5, spot.spareY, spot.spareZ, hubR, +1, 48);
+			addDiscX(spot.spareX - hubW * 0.5, spot.spareY, spot.spareZ, hubR, -1, 48);
+		});
 		spareHubCount = (pos.length / 3) - spareHubStart;
 		spareMountStart = pos.length / 3;
-		addBox(bracketX, bracketY, spareZ, 0.04, 0.05, 0.05);
+		spareSpots.forEach(spot => addBox(spot.bracketX, spot.bracketY, spot.spareZ, 0.04, 0.05, 0.05));
 		spareMountCount = (pos.length / 3) - spareMountStart;
 
 		// Tandem Axle

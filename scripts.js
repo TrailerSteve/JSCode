@@ -3316,6 +3316,20 @@ if (uUseTex == 1) {
 		if (!singleAllowed && !tandemAllowed) {
 			console.warn("No axle option allowed for:", { length: L, width: W });
 		}
+		applySpareRulesForWidth();
+	}
+	function applySpareRulesForWidth() {
+		const W = Number(widthSelect.value);
+		const wallAllowed = (W !== 102);
+		document.querySelectorAll('.spare-option[data-spare="wall-ol"], .spare-option[data-spare="wall-or"]').forEach(b => {
+			b.classList.toggle("is-disabled", !wallAllowed);
+		});
+		// Outside-wall mounts can't stay selected at 102" wide.
+		if (!wallAllowed && (spareMounts.includes("wall-ol") || spareMounts.includes("wall-or"))) {
+			spareMounts = spareMounts.filter(m => m !== "wall-ol" && m !== "wall-or");
+			updateSpareCards();
+			rebuildMesh();
+		}
 	}
 	applyAxleRulesForLength();
 

@@ -3396,7 +3396,6 @@ if (uUseTex == 1) {
 		22: [84, 102],
 		24: [102],
 	};
-	applySpareRulesForTongue()
 
 	function applyWidthFilterForLength() {
 		const L = Number(lengthSelect.value);

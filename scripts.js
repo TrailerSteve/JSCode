@@ -1305,6 +1305,20 @@ if (uUseTex == 1) {
 			nor[i*3+2] = -nx * sin + nz * cos;
 		}
 	}
+
+	// Rotate the vertices added since `start` around the Z axis through (cx, cy).
+	// Used to lay a spare flat in the floor compartment.
+	function rotateRangeZ(start, cx, cy, angle) {
+		const cos = Math.cos(angle), sin = Math.sin(angle);
+		for (let i = start; i < pos.length / 3; i++) {
+			const dx = pos[i*3] - cx, dy = pos[i*3+1] - cy;
+			pos[i*3]   = cx + dx * cos - dy * sin;
+			pos[i*3+1] = cy + dx * sin + dy * cos;
+			const nx = nor[i*3], ny = nor[i*3+1];
+			nor[i*3]   = nx * cos - ny * sin;
+			nor[i*3+1] = nx * sin + ny * cos;
+		}
+	}
 	
 	function addHalfDisc(cx, cy, cz, r, axis='x', seg=32, flip=false){
 		// build a TRIANGLE FAN: center -> rim i -> rim i+1
@@ -1537,6 +1551,8 @@ if (uUseTex == 1) {
 	}
 
 	let bodyCount = 0;
+	let spareLidStart = 0, spareLidCount = 0;
+	let spareFrameStart = 0, spareFrameCount = 0;
 	let tongueStart = 0, tongueCount = 0;
 	let jackStart = 0, jackCount = 0;
 	let footStart = 0, footCount = 0;
@@ -2557,7 +2573,7 @@ if (uUseTex == 1) {
 		const tonguePtR = lerp3(rightBase, tip, 0.6);
 		const tongueGap = tireW * 0.5 + 0.02;
 		const spareSpots = spareMounts.map(mount => {
-			let spareX, spareY, spareZ, bracketX, bracketY, bracketZ, rotY = 0;
+			let spareX, spareY, spareZ, bracketX, bracketY, bracketZ, rotY = 0, flat = false;
 			if (mount === "wall-ol") {spareX = xL - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL - 0.02; bracketY = wallY;}
 			else if (mount === "wall-il") {spareX = xL + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL + 0.02; bracketY = wallY;}
 			else if (mount === "wall-ir") {spareX = xR - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR - 0.02; bracketY = wallY;}
@@ -2567,15 +2583,16 @@ if (uUseTex == 1) {
 			else if (mount === "nose-ir") {spareX = noseMidR.x - nNoseR[0] * noseGap; spareY = noseY; spareZ = noseMidR.z - nNoseR[2] * noseGap;  bracketX = noseMidR.x - nNoseR[0] * 0.02; bracketY = noseY; bracketZ = noseMidR.z - nNoseR[2] * 0.02; rotY = Math.atan2(-W * 0.5, N);}
 			else if (mount === "tongue-l") {spareX = tonguePtL[0] + nTongueL[0] * tongueGap; spareY = yB; spareZ = tonguePtL[2] + nTongueL[2] * tongueGap; bracketX = tonguePtL[0] + nTongueL[0] * 0.02; bracketY = spareY; bracketZ = tonguePtL[2] + nTongueL[2] * 0.02; rotY = Math.atan2(-nTongueL[2], nTongueL[0]);}
 			else if (mount === "tongue-r") {spareX = tonguePtR[0] + nTongueR[0] * tongueGap; spareY = yB; spareZ = tonguePtR[2] + nTongueR[2] * tongueGap; bracketX = tonguePtR[0] + nTongueR[0] * 0.02; bracketY = spareY; bracketZ = tonguePtR[2] + nTongueR[2] * 0.02; rotY = Math.atan2(-nTongueR[2], nTongueR[0]);}
-			else if (mount === "compartment") {spareX = 0; spareY = yB + tireR; spareZ = zBack + tireR + 0.05; bracketX = 0; bracketY = yB + 0.02;}
+			else if (mount === "compartment") {spareX = xL + tireR + 0.06; spareY = yB; spareZ = doorZCenter; bracketX = spareX; bracketY = yB + 0.045; bracketZ = spareZ; flat = true;}		
 			else {spareX = xR + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR + 0.02; bracketY = wallY;}
 			if (bracketZ === undefined) bracketZ = spareZ;
-			return {spareX, spareY, spareZ, bracketX, bracketY, bracketZ, rotY};
+			return {spareX, spareY, spareZ, bracketX, bracketY, bracketZ, rotY, flat};
 		});
 
 		// Build part by part so each draw range covers every spare.
 		spareTireStart = pos.length / 3;
 		spareSpots.forEach(spot => {
+			if (spot.flat) return;
 			const start = pos.length / 3;
 			addTireX(spot.spareX, spot.spareY, spot.spareZ, rings, 64);
 			if (spot.rotY) rotateRangeY(start, spot.spareX, spot.spareZ, spot.rotY);
@@ -2583,6 +2600,7 @@ if (uUseTex == 1) {
 		spareTireCount = (pos.length / 3) - spareTireStart;
 		spareRimStart = pos.length / 3;
 		spareSpots.forEach(spot => {
+			if (spot.flat) return;
 			const start = pos.length / 3;
 			addCylinder(spot.spareX, spot.spareY, spot.spareZ, rimR, rimW, "x", 64);
 			if (spot.rotY) rotateRangeY(start, spot.spareX, spot.spareZ, spot.rotY);
@@ -2590,6 +2608,7 @@ if (uUseTex == 1) {
 		spareRimCount = (pos.length / 3) - spareRimStart;
 		spareHubStart = pos.length / 3;
 		spareSpots.forEach(spot => {
+			if (spot.flat) return;
 			const start = pos.length / 3;
 			addDiscX(spot.spareX + hubW * 0.5, spot.spareY, spot.spareZ, hubR, +1, 48);
 			addDiscX(spot.spareX - hubW * 0.5, spot.spareY, spot.spareZ, hubR, -1, 48);
@@ -2598,11 +2617,32 @@ if (uUseTex == 1) {
 		spareHubCount = (pos.length / 3) - spareHubStart;
 		spareMountStart = pos.length / 3;
 		spareSpots.forEach(spot => {
+			if (spot.flat) return;
 			const start = pos.length / 3;
 			addBox(spot.bracketX, spot.bracketY, spot.bracketZ, 0.04, 0.05, 0.05);
 			if (spot.rotY) rotateRangeY(start, spot.bracketX, spot.bracketZ, spot.rotY);
 		});
 		spareMountCount = (pos.length / 3) - spareMountStart;
+
+		// Closed floor compartment: lid plate, then aluminum frame + latch.
+		const hatchSize = tireR * 2 + 0.08;
+		spareLidStart = pos.length / 3;
+		spareSpots.forEach(spot => {
+			if (!spot.flat) return;
+			addBox(spot.bracketX, spot.bracketY, spot.bracketZ, hatchSize, 0.012, hatchSize);
+		});
+		spareLidCount = (pos.length / 3) - spareLidStart;
+		spareFrameStart = pos.length / 3;
+		spareSpots.forEach(spot => {
+			if (!spot.flat) return;
+			const e = hatchSize * 0.5;
+			addBox(spot.bracketX - e, spot.bracketY + 0.004, spot.bracketZ, 0.03, 0.016, hatchSize + 0.03);
+			addBox(spot.bracketX + e, spot.bracketY + 0.004, spot.bracketZ, 0.03, 0.016, hatchSize + 0.03);
+			addBox(spot.bracketX, spot.bracketY + 0.004, spot.bracketZ - e, hatchSize + 0.03, 0.016, 0.03);
+			addBox(spot.bracketX, spot.bracketY + 0.004, spot.bracketZ + e, hatchSize + 0.03, 0.016, 0.03);
+			addBox(spot.bracketX, spot.bracketY + 0.008, spot.bracketZ + e - 0.04, 0.05, 0.02, 0.05);
+		});
+		spareFrameCount = (pos.length / 3) - spareFrameStart;
 
 		// Tandem Axle
 		tandemAxleStart = pos.length /3;
@@ -3828,6 +3868,10 @@ if (uUseTex == 1) {
 		gl.drawArrays(gl.TRIANGLES, spareHubStart, spareHubCount);
 		gl.uniform3f(uColor, ...TONGUE);
 		gl.drawArrays(gl.TRIANGLES, spareMountStart, spareMountCount);
+		gl.uniform3f(uColor, 0.42, 0.40, 0.38);
+		gl.drawArrays(gl.TRIANGLES, spareLidStart, spareLidCount);
+		gl.uniform3f(uColor, 0.78, 0.80, 0.83);
+		gl.drawArrays(gl.TRIANGLES, spareFrameStart, spareFrameCount);
 
 		// jack
 		gl.uniform1f(uTwoSided, 1);

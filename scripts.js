@@ -673,7 +673,7 @@ if (uUseTex == 1) {
 		document.querySelector(".color-option[data-color='silver']")?.classList.add("is-selected");
 		
 		// Spare mount back to the outside wall, camera side
-        spareMounts spareMounts = [];
+        spareMounts = [];
 		document.querySelectorAll(".spare-option").forEach(b => b.classList.remove("is-selected"));
 		applyTongueForSpareMounts();= [];
 

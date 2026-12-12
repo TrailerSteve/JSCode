@@ -14,14 +14,12 @@ canvas:active { cursor: grabbing; }
 .config-panel-body::-webkit-scrollbar-thumb {background: #c4c7d0; border-radius: 4px;}
 .color-scroll {overflow: hidden; scroll-behavior: smooth; position: relative; height: 220px; padding: .25rem 2.5rem;}
 .color-strip {display: flex; gap: .75rem; padding:1rem 1.25rem 1.25rem; transition: transform 0.35s ease; transform: translateX(0px);}
-.spare-mount {display: flex; flex-wrap: wrap; gap: .75rem; padding: 1rem 1.25rem;}
-.spare-option img {height: 120px; object-fit: contain;}
 .scroll-arrow {position: absolute; top: 50%; transform: translateY(-50%); height: 40px; width: 40px; border-radius: 50%; border: none; background: rgba(0,0,0,0.4); color: white; font-size: 22px; cursor: pointer; z-index: 10;}
 .scroll-arrow.left {left: 5px;}
 .scroll-arrow.right {right: 5px;}
 .scroll-arrow:hover {background: rgba(0,0,0,0.7);}
 .color-option {flex: 0 0 calc((100% - (4 * .75rem)) / 5); max-width: none; opacity: 0; transform: translateX(24px); transition: opacity 0.25s ease-out, transform 0.25s ease-out; text-align:left; padding:.4rem; background:#ffffff; cursor:pointer; display:flex; flex-direction:column; gap:.4rem;}
-.spare-option {flex: 0 0 calc((100% - (4 * .75rem)) / 5); max-width: none; transform: translateX(24px); transition: opacity 0.25s ease-out, transform 0.25s ease-out; text-align:left; padding:.4rem; background:#ffffff; cursor:pointer; display:flex; flex-direction:column; gap:.4rem; border: 2px solid #d0d4e0; border-radius: .6rem;}
+.spare-option {flex: 0 0 calc((100% - (4 * .75rem)) / 5); max-width: none; transition: opacity 0.25s ease-out, transform 0.25s ease-out; text-align:left; padding:.4rem; background:#ffffff; cursor:pointer; display:flex; flex-direction:column; gap:.4rem; border: 2px solid #d0d4e0; border-radius: .6rem;}
 .spare-option.is-selected {border-color: #ff6a00;}
 .color-option.from-left {transform: translateX(-24px);}
 .color-option.from-right {transform: translateX(24px);}

@@ -18,8 +18,8 @@ canvas:active { cursor: grabbing; }
 .scroll-arrow.left {left: 5px;}
 .scroll-arrow.right {right: 5px;}
 .scroll-arrow:hover {background: rgba(0,0,0,0.7);}
-.color-option {flex: 0 0 calc((100% - (4 * .75rem)) / 5); max-width: none; opacity: 0; transform: translateX(24px); transition: opacity 0.25s ease-out, transform 0.25s ease-out;
-               text-align:left; padding:.4rem; background:#ffffff; cursor:pointer; display:flex; flex-direction:column; gap:.4rem;}
+.color-option {flex: 0 0 calc((100% - (4 * .75rem)) / 5); max-width: none; opacity: 0; transform: translateX(24px); transition: opacity 0.25s ease-out, transform 0.25s ease-out; text-align:left; padding:.4rem; background:#ffffff; cursor:pointer; display:flex; flex-direction:column; gap:.4rem;}
+.spare-option {flex: 0 0 calc((100% - (4 * .75rem)) / 5); max-width: none; opacity: 0; transform: translateX(24px); transition: opacity 0.25s ease-out, transform 0.25s ease-out; text-align:left; padding:.4rem; background:#ffffff; cursor:pointer; display:flex; flex-direction:column; gap:.4rem;}
 .color-option.from-left {transform: translateX(-24px);}
 .color-option.from-right {transform: translateX(24px);}
 .color-option.in-view {opacity: 1; transform: translateX(0);}
@@ -40,26 +40,8 @@ canvas:active { cursor: grabbing; }
 .feature_i {display: flex; gap: 8px; flex-direction: column; flex-wrap: wrap; max-height: 175px; overflow: auto;}
 .option-card.color-option {border: 2px solid #d0d4e0 !important; box-shadow: none !important; border-radius: 0.6rem;}
 .option-card.color-option.is-selected {border-color: #ff6a00 !important; border-radius: 0.6rem;}
-.axle .axle-option{
-  width: 260px;
-  height: 200px;
-  flex: 0 0 auto;
-  box-sizing: border-box;
-  text-align: left;
-  border-radius: .6rem;
-  border: 2px solid #d0d4e0;   /* <-- remove !important */
-  padding: .4rem;
-  background: #ffffff;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: .4rem;
-}
-
-.axle .axle-option.is-selected{
-  border-color: #ff6a00;
-  box-shadow: none;
-}
+.axle .axle-option{width: 260px; height: 200px; flex: 0 0 auto; box-sizing: border-box; text-align: left; border-radius: .6rem; border: 2px solid #d0d4e0; padding: .4rem; background: #ffffff; cursor: pointer; display: flex; flex-direction: column; gap: .4rem;}
+.axle .axle-option.is-selected{border-color: #ff6a00; box-shadow: none;}
 .review-columns { display: flex; gap: 24px; align-items: flex-start; }
 .review-col { flex: 1; min-width: 0; }
 @media (max-width: 700px) { .review-columns { flex-direction: column; } }

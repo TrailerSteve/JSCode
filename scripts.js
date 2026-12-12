@@ -673,8 +673,9 @@ if (uUseTex == 1) {
 		document.querySelector(".color-option[data-color='silver']")?.classList.add("is-selected");
 		
 		// Spare mount back to the outside wall, camera side
-        spareMounts = [];
+        spareMounts spareMounts = [];
 		document.querySelectorAll(".spare-option").forEach(b => b.classList.remove("is-selected"));
+		applyTongueForSpareMounts();= [];
 
 		if (typeof applyAxleRulesForLength === "function") applyAxleRulesForLength();
 
@@ -3235,12 +3236,27 @@ if (uUseTex == 1) {
 			spareMounts.push(mount);
 		}
 		updateSpareCards();
+		applyTongueForSpareMounts();
 		console.log("Spare mounts selected:", spareMounts);
 		rebuildMesh();
 	}
 
 	function updateSpareCards() {
 		document.querySelectorAll(".spare-option").forEach(b => {b.classList.toggle("is-selected", spareMounts.includes(b.dataset.spare));});
+	}
+
+	function applyTongueForSpareMounts() {
+		if (!extTongueSel) return;
+		const standardOpt = extTongueSel.querySelector('option[value="none"]');
+		const tongueMountPicked = spareMounts.includes("tongue-l") || spareMounts.includes("tongue-r");
+		if (tongueMountPicked) {
+			// Tongue spare needs an extended tongue: jump to the first
+			// extended option and take Standard off the menu.
+			if (extTongueSel.value === "none") extTongueSel.value = "66in";
+				if (standardOpt) { standardOpt.hidden = true; standardOpt.disabled = true; }
+		} else {
+			if (standardOpt) { standardOpt.hidden = false; standardOpt.disabled = false; }
+		}
 	}
 
 	// Debug

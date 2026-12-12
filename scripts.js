@@ -2551,7 +2551,7 @@ if (uUseTex == 1) {
 			if (mount === "wall-ol") {spareX = xL - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL - 0.01; bracketY = wallY;}
 			else if (mount === "wall-il") {spareX = xL + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL + 0.01; bracketY = wallY;}
 			else if (mount === "wall-ir") {spareX = xR - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR - 0.01; bracketY = wallY;}
-			else if (mount === "nose-ol") {spareX = noseMidL.x + nNoseL[0] * noseGap; spareY = noseY; spareZ = noseMidL.z + nNoseL[2] * noseGap; bracketX = noseMidL.x; bracketY = noseY; bracketZ = noseMidL.z; rotY = Math.atan2(-W * 0.5, -N);}
+			else if (mount === "nose-ol") {spareX = noseMidL.x + nNoseL[0] * noseGap; spareY = noseY; spareZ = noseMidL.z + nNoseL[2] * noseGap; bracketX = noseMidL.x; bracketY = noseY; bracketZ = noseMidL.z + .5; rotY = Math.atan2(-W * 0.5, -N);}
 			else if (mount === "nose-or") {spareX = noseMidR.x + nNoseR[0] * noseGap; spareY = noseY; spareZ = noseMidR.z + nNoseR[2] * noseGap; bracketX = noseMidR.x; bracketY = noseY; bracketZ = noseMidR.z; rotY = Math.atan2(-W * 0.5, N);}
 			else if (mount === "nose-il") {spareX = noseMidL.x - nNoseL[0] * noseGap; spareY = noseY; spareZ = noseMidL.z - nNoseL[2] * noseGap; bracketX = noseMidL.x; bracketY = noseY; bracketZ = noseMidL.z; rotY = Math.atan2(-W * 0.5, -N);}
 			else if (mount === "nose-ir") {spareX = noseMidR.x - nNoseR[0] * noseGap; spareY = noseY; spareZ = noseMidR.z - nNoseR[2] * noseGap; bracketX = noseMidR.x; bracketY = noseY; bracketZ = noseMidR.z; rotY = Math.atan2(-W * 0.5, N);}

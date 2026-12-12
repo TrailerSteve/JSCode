@@ -3541,7 +3541,7 @@ if (uUseTex == 1) {
 	}
 	// Horizontal color scroll arrows
 	const colorScroll = document.querySelector(".color-scroll");
-	const arrows = document.querySelectorAll(".scroll-arrow");
+	const arrows = document.querySelectorAll(".color-arrow");
 
 	arrows.forEach(btn => {
 		btn.addEventListener("click", () => {
@@ -3556,6 +3556,21 @@ if (uUseTex == 1) {
 			}
 		});
 	});
+
+	// Horizontal spare-mount scroll arrows
+	const spareScroll = document.querySelector(".spare-scroll");
+	document.querySelectorAll(".spare-arrow").forEach(btn => {
+		btn.addEventListener("click", () => {
+			if (!spareScroll) return;
+			const amount = 250;
+			if (btn.dataset.scroll === "left") {
+				spareScroll.scrollLeft -= amount;
+			} else {
+				spareScroll.scrollLeft += amount;
+			}
+		});
+	});
+	
 	// Reveal color cards as they scroll into view
 	function updateColorReveal() {
 		const colorStrip = document.querySelector('.color-strip');

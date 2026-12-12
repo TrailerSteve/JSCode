@@ -675,7 +675,7 @@ if (uUseTex == 1) {
 		// Spare mount back to the outside wall, camera side
         spareMounts = [];
 		document.querySelectorAll(".spare-option").forEach(b => b.classList.remove("is-selected"));
-		applyTongueForSpareMounts();= [];
+		applyTongueForSpareMounts();
 
 		if (typeof applyAxleRulesForLength === "function") applyAxleRulesForLength();
 

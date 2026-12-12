@@ -2547,6 +2547,15 @@ if (uUseTex == 1) {
 		const noseMidR = {x: xR * 0.5, z: (zNoseBase + zApex) * 0.5};
 		const noseGap = tireW * 0.5 + 0.02;
 		const noseY = yB + H * 0.45;
+		// Tongue mounts sit inline with the angled tongue beams: a point
+		// partway along each beam, offset outward, rotated to match the beam.
+		const tongueBeamL = {x: tip[0] - leftBase[0], z: tip[2] - leftBase[2]};
+		const tongueBeamR = {x: tip[0] - rightBase[0], z: tip[2] - rightBase[2]};
+		const nTongueL = norm([-tongueBeamL.z, 0, tongueBeamL.x]);
+		const nTongueR = norm([tongueBeamR.z, 0, -tongueBeamR.x]);
+		const tonguePtL = lerp3(leftBase, tip, 0.6);
+		const tonguePtR = lerp3(rightBase, tip, 0.6);
+		const tongueGap = tireW * 0.5 + 0.02;
 		const spareSpots = spareMounts.map(mount => {
 			let spareX, spareY, spareZ, bracketX, bracketY, bracketZ, rotY = 0;
 			if (mount === "wall-ol") {spareX = xL - tireW * 0.4 - 0.02; spareY = wallY; spareZ = rearZ; bracketX = xL - 0.02; bracketY = wallY;}
@@ -2556,8 +2565,8 @@ if (uUseTex == 1) {
 			else if (mount === "nose-or") {spareX = noseMidR.x + nNoseR[0] * noseGap; spareY = noseY; spareZ = noseMidR.z + nNoseR[2] * noseGap; bracketX = noseMidR.x + nNoseR[0] * 0.02; bracketY = noseY; bracketZ = noseMidR.z + nNoseR[2] * 0.02; rotY = Math.atan2(-W * 0.5, N);}
 			else if (mount === "nose-il") {spareX = noseMidL.x - nNoseL[0] * noseGap; spareY = noseY; spareZ = noseMidL.z - nNoseL[2] * noseGap; bracketX = noseMidL.x - nNoseL[0] * 0.02; bracketY = noseY; bracketZ = noseMidL.z - nNoseL[2] * 0.02; rotY = Math.atan2(-W * 0.5, -N);}
 			else if (mount === "nose-ir") {spareX = noseMidR.x - nNoseR[0] * noseGap; spareY = noseY; spareZ = noseMidR.z - nNoseR[2] * noseGap;  bracketX = noseMidR.x - nNoseR[0] * 0.02; bracketY = noseY; bracketZ = noseMidR.z - nNoseR[2] * 0.02; rotY = Math.atan2(-W * 0.5, N);}
-			else if (mount === "tongue-l") {spareX = -(tireW * 0.5 + 0.1); spareY = beamTopY + tireR; spareZ = tongueZ; bracketX = spareX; bracketY = beamTopY;}
-			else if (mount === "tongue-r") {spareX = tireW * 0.5 + 0.1; spareY = beamTopY + tireR; spareZ = tongueZ; bracketX = spareX; bracketY = beamTopY;}
+			else if (mount === "tongue-l") {spareX = tonguePtL[0] + nTongueL[0] * tongueGap; spareY = beamTopY + tireR; spareZ = tonguePtL[2] + nTongueL[2] * tongueGap; bracketX = tonguePtL[0] + nTongueL[0] * 0.02; bracketY = spareY; bracketZ = tonguePtL[2] + nTongueL[2] * 0.02; rotY = Math.atan2(-nTongueL[2], nTongueL[0]);}
+			else if (mount === "tongue-r") {spareX = tonguePtR[0] + nTongueR[0] * tongueGap; spareY = beamTopY + tireR; spareZ = tonguePtR[2] + nTongueR[2] * tongueGap; bracketX = tonguePtR[0] + nTongueR[0] * 0.02; bracketY = spareY; bracketZ = tonguePtR[2] + nTongueR[2] * 0.02; rotY = Math.atan2(-nTongueR[2], nTongueR[0]);}
 			else if (mount === "compartment") {spareX = 0; spareY = yB + tireR; spareZ = zBack + tireR + 0.05; bracketX = 0; bracketY = yB + 0.02;}
 			else {spareX = xR + tireW * 0.4 + 0.02; spareY = wallY; spareZ = rearZ; bracketX = xR + 0.02; bracketY = wallY;}
 			if (bracketZ === undefined) bracketZ = spareZ;

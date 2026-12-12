@@ -942,7 +942,8 @@ if (uUseTex == 1) {
 	const extTongueSel = document.getElementById("ext_tongue");
 	if (extTongueSel) {
 		extTongueSel.addEventListener("change", () => {
-		rebuildMesh();
+			applySpareRulesForTongue();
+			rebuildMesh();
 		});
 	}
 	const ALL_WIDTH_OPTIONS = Array.from(widthSelect.options).map(opt => ({value: String(opt.value), text: opt.textContent}));
@@ -3366,7 +3367,21 @@ if (uUseTex == 1) {
 			rebuildMesh();
 		}
 	}
+	function applySpareRulesForTongue() {
+		const tongueAllowed = extTongueSel && extTongueSel.value !== "none";
+		document.querySelectorAll('.spare-option[data-spare="tongue-l"], .spare-option[data-spare="tongue-r"]').forEach(b => {
+			b.classList.toggle("is-disabled", !tongueAllowed);
+		});
+		// Tongue mounts can't stay selected on a standard tongue.
+		if (!tongueAllowed && (spareMounts.includes("tongue-l") || spareMounts.includes("tongue-r"))) {
+			spareMounts = spareMounts.filter(m => m !== "tongue-l" && m !== "tongue-r");
+			updateSpareCards();
+			rebuildMesh();
+		}
+	}
+	
 	applyAxleRulesForLength();
+	applySpareRulesForTongue();
 
 	const LENGTH_TO_WIDTHS = {
 		8: [60, 72],

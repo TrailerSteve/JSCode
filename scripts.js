@@ -1754,6 +1754,8 @@ if (uUseTex == 1) {
 		const TRIM_H = 0.06 * UNITS_PER_FOOT;
 		const OX = TRIM_T * 0.6;
 		const OZ = TRIM_T * 0.6;
+		const TOP_TRIM_T = 0.10 * UNITS_PER_FOOT;
+		const TOP_TRIM_H = 0.12 * UNITS_PER_FOOT;
 		const yTopTrim = yT + TRIM_H * 0.5;
 		const yBotTrim = yB - TRIM_H * 0.5;
 		const lineThickY = (0.04 / 1.5) / 50;
@@ -2766,11 +2768,11 @@ if (uUseTex == 1) {
 		// TRIM (top + bottom)
 		trimStart = pos.length / 3;
 		// TOP LOOP
-		addRectBeam([xL - OX, yTopTrim - .005, zBack - OZ], [xR + OX, yTopTrim - .005, zBack - OZ], TRIM_T, TRIM_H);
-		addRectBeam([xR + OX, yTopTrim - .005, zBack - OZ], [xR + OX, yTopTrim - .005, zNoseBase], TRIM_T, TRIM_H);
-		addRectBeam([xR + OX, yTopTrim - .005, zNoseBase], [0, yTopTrim - .005, zApex + OZ], TRIM_T, TRIM_H);
-		addRectBeam([0, yTopTrim - .005, zApex + OZ], [xL - OX, yTopTrim - .005, zNoseBase], TRIM_T, TRIM_H);
-		addRectBeam([xL - OX, yTopTrim - .005, zNoseBase], [xL - OX, yTopTrim - .005, zBack - OZ], TRIM_T, TRIM_H);
+		addRectBeam([xL - OX, yTopTrim - .005, zBack - OZ], [xR + OX, yTopTrim - .005, zBack - OZ], TOP_TRIM_T, TOP_TRIM_H);
+		addRectBeam([xR + OX, yTopTrim - .005, zBack - OZ], [xR + OX, yTopTrim - .005, zNoseBase], TOP_TRIM_T, TOP_TRIM_H);
+		addRectBeam([xR + OX, yTopTrim - .005, zNoseBase], [0, yTopTrim - .005, zApex + OZ], TOP_TRIM_T, TOP_TRIM_H);
+		addRectBeam([0, yTopTrim - .005, zApex + OZ], [xL - OX, yTopTrim - .005, zNoseBase], TOP_TRIM_T, TOP_TRIM_H);
+		addRectBeam([xL - OX, yTopTrim - .005, zNoseBase], [xL - OX, yTopTrim - .005, zBack - OZ], TOP_TRIM_T, TOP_TRIM_H);
 		// BOTTOM LOOP
 		// Bottom trim loop
 		if (!isWide102) {

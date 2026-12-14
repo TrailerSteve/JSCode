@@ -784,6 +784,13 @@ if (uUseTex == 1) {
 		const picked = Object.keys(SPARE_LABELS).filter(k => spareMounts.includes(k));
 		return picked.length ? picked.map(k => SPARE_LABELS[k]).join(", ") : "None";
 	}
+	
+	// Spare tire Yes/No, for the summary.
+	function spareTireChoice() {
+		const picked = document.querySelector("input[name='tire']:checked");
+		if (!picked) return "Not answered";
+		return picked.value === "yes" ? "Yes" : "No";
+	}
 
 	// Build the build summary and put it in the Review panel.
 	// One summary row: label + value on the left, Edit button on the right.
@@ -819,6 +826,7 @@ if (uUseTex == 1) {
 		left.push(reviewRow("Rear Flare", selectedText("rear_flare"), "feature_e"));
 		left.push(reviewRow("Extended Tongue", selectedText("ext_tongue"), "feature_e"));
 		left.push(reviewRow("Spare Tire Mount", spareMountSummary(), "spare"));
+		left.push(reviewRow("Spare Tire", spareTireChoice(), "tire"));
 
 		// Right column: the features, split in two.
 		const right = [];
@@ -856,6 +864,7 @@ if (uUseTex == 1) {
 			"Rear Flare: " + selectedText("rear_flare"),
 			"Extended Tongue: " + selectedText("ext_tongue"),
 			"Spare Tire Mount: " + spareMountSummary(),
+			"Spare Tire: " + spareTireChoice(),
 			"Exterior Features: " + (exterior.length ? exterior.join(", ") : "None selected"),
 			"Interior Features: " + (interior.length ? interior.join(", ") : "None selected")
 		].join("\n");

@@ -941,7 +941,6 @@ if (uUseTex == 1) {
 	document.getElementById("new")?.addEventListener("click", (e) => {e.preventDefault();setPanelByIndex(0);resetAllToDefaults();});
 	document.getElementById("btnBackSubmit")?.addEventListener("click", (e) => { e.preventDefault(); setPanelByIndex(currentIndex - 1); });
 
-
 	// Size controls (dropdowns)
 	const lengthSelect = document.getElementById("length-options");
 	const widthSelect  = document.getElementById("width-options");
@@ -952,6 +951,7 @@ if (uUseTex == 1) {
 	const extTongueSel = document.getElementById("ext_tongue");
 	if (extTongueSel) {
 		extTongueSel.addEventListener("change", () => {
+			tongueAutoExtended = false;
 			rebuildMesh();
 		});
 	}
@@ -1618,7 +1618,8 @@ if (uUseTex == 1) {
 	let rearFlare = false;
 	let rearFlareLights = false;
 	let spareMounts = [];
-
+	let tongueAutoExtended = false;
+	
 	function rebuildMesh() {
 		// Core dimensions
 		const L = dims.lengthFt * UNITS_PER_FOOT;
@@ -3311,10 +3312,18 @@ if (uUseTex == 1) {
 		if (tongueMountPicked) {
 			// Tongue spare needs an extended tongue: jump to the first
 			// extended option and take Standard off the menu.
-			if (extTongueSel.value === "none") extTongueSel.value = "66in";
-				if (standardOpt) { standardOpt.hidden = true; standardOpt.disabled = true; }
+			if (extTongueSel.value === "none") {
+				extTongueSel.value = "66in";
+				tongueAutoExtended = true;
+			}
+			if (standardOpt) { standardOpt.hidden = true; standardOpt.disabled = true; }
 		} else {
 			if (standardOpt) { standardOpt.hidden = false; standardOpt.disabled = false; }
+			// Only undo the extension if we made it, not the customer.
+			if (tongueAutoExtended) {
+				extTongueSel.value = "none";
+				tongueAutoExtended = false;
+			}
 		}
 	}
 

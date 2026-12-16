@@ -2829,8 +2829,8 @@ if (uUseTex == 1) {
 				const t = barCount === 1 ? 0.5 : i / (barCount - 1);
 				const z = (zBack + 0.5 * UNITS_PER_FOOT) + t * ((zNoseBase - 0.5 * UNITS_PER_FOOT) - (zBack + 0.5 * UNITS_PER_FOOT));
 				// uprights
-				addRectBeam([xL + inset, yT, z], [xL + inset, yT + barH, z], tube, tube);
-				addRectBeam([xR - inset, yT, z], [xR - inset, yT + barH, z], tube, tube);
+				addRectBeam([xL + inset, yT, z], [xL + inset, yT + barH + (6 / 12) * UNITS_PER_FOOT, z], tube, tube);
+				addRectBeam([xR - inset, yT, z], [xR - inset, yT + barH + (6 / 12) * UNITS_PER_FOOT, z], tube, tube);
 				// cross bar across the roof
 				addRectBeam([xL + inset, yT + barH, z], [xR - inset, yT + barH, z], tube, tube);
 			}
@@ -2844,8 +2844,8 @@ if (uUseTex == 1) {
 			const ladBot = yB + (6 / 12) * UNITS_PER_FOOT;
 			const ladTop = yT + (2 / 12) * UNITS_PER_FOOT;
 			// rails
-			addRectBeam([xL + inset, yT, z], [xL + inset, yT + barH + (6 / 12) * UNITS_PER_FOOT, z], tube, tube);
-			addRectBeam([xR - inset, yT, z], [xR - inset, yT + barH + (6 / 12) * UNITS_PER_FOOT, z], tube, tube);
+			addRectBeam([cx - ex * halfW, ladBot, cz - ez * halfW], [cx - ex * halfW, ladTop, cz - ez * halfW], tube, tube);
+			addRectBeam([cx + ex * halfW, ladBot, cz + ez * halfW], [cx + ex * halfW, ladTop, cz + ez * halfW], tube, tube);
 			// rungs every 12"
 			for (let y = ladBot + UNITS_PER_FOOT; y < ladTop - 0.01; y += UNITS_PER_FOOT) {
 				addRectBeam([cx - ex * halfW, y, cz - ez * halfW], [cx + ex * halfW, y, cz + ez * halfW], tube * 0.7, tube * 0.7);

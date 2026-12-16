@@ -2842,10 +2842,10 @@ if (uUseTex == 1) {
 			const cz = zNoseBase + edge[2] * 0.55 + nNoseL[2] * 0.03;
 			const halfW = (8 / 12) * UNITS_PER_FOOT;   // ladder 16" wide
 			const ladBot = yB + (6 / 12) * UNITS_PER_FOOT;
-			const ladTop = yT + barH;
+			const ladTop = yT + (2 / 12) * UNITS_PER_FOOT;
 			// rails
-			addRectBeam([cx - ex * halfW, ladBot, cz - ez * halfW], [cx - ex * halfW, ladTop, cz - ez * halfW], tube, tube);
-			addRectBeam([cx + ex * halfW, ladBot, cz + ez * halfW], [cx + ex * halfW, ladTop, cz + ez * halfW], tube, tube);
+			addRectBeam([xL + inset, yT, z], [xL + inset, yT + barH + (6 / 12) * UNITS_PER_FOOT, z], tube, tube);
+			addRectBeam([xR - inset, yT, z], [xR - inset, yT + barH + (6 / 12) * UNITS_PER_FOOT, z], tube, tube);
 			// rungs every 12"
 			for (let y = ladBot + UNITS_PER_FOOT; y < ladTop - 0.01; y += UNITS_PER_FOOT) {
 				addRectBeam([cx - ex * halfW, y, cz - ez * halfW], [cx + ex * halfW, y, cz + ez * halfW], tube * 0.7, tube * 0.7);

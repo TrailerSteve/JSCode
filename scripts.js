@@ -2835,11 +2835,11 @@ if (uUseTex == 1) {
 				addRectBeam([xL + inset, yT + barH, z], [xR - inset, yT + barH, z], tube, tube);
 			}
 			// Climbing ladder flat on the right nose face
-			const edge = [0 - xR, 0, zApex - zNoseBase];
+			const edge = [0 - xL, 0, zApex - zNoseBase];
 			const edgeLen = Math.hypot(edge[0], edge[2]) || 1;
 			const ex = edge[0] / edgeLen, ez = edge[2] / edgeLen;
-			const cx = xR + edge[0] * 0.55 + nNoseR[0] * 0.03;
-			const cz = zNoseBase + edge[2] * 0.55 + nNoseR[2] * 0.03;
+			const cx = xL + edge[0] * 0.55 + nNoseL[0] * 0.03;
+			const cz = zNoseBase + edge[2] * 0.55 + nNoseL[2] * 0.03;
 			const halfW = (8 / 12) * UNITS_PER_FOOT;   // ladder 16" wide
 			const ladBot = yB + (6 / 12) * UNITS_PER_FOOT;
 			const ladTop = yT + barH;

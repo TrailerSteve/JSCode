@@ -417,6 +417,14 @@ if (uUseTex == 1) {
 		});
 	}
 
+	const selLadderRack = document.getElementById("ladder_rack");
+	if (selLadderRack) {
+		selLadderRack.addEventListener("change", () => {
+			ladderRack = selLadderRack.value;
+			rebuildMesh();
+		});
+	}
+
 	if (btnRoofLines) {
 		btnRoofLines.checked = false;
 		btnRoofLines.addEventListener("change", () => {
@@ -645,6 +653,7 @@ if (uUseTex == 1) {
 		if (btnRoofLines) { btnRoofLines.checked = false; showRoofLines = true; }
 		if (btnBlackout)  { btnBlackout.checked = false;  blackout = false; }
 		if (selRearFlare) selRearFlare.value = "none"; rearFlare = false; rearFlareLights = false;
+		if (selLadderRack) selLadderRack.value = "none"; ladderRack = "none";
 
 		// Clear ticks on the remaining (currently unwired) feature checkboxes too,
 		// so Reset leaves no stale ticks behind
@@ -824,12 +833,14 @@ if (uUseTex == 1) {
 		left.push(reviewRow("Structure", "Floor: " + selectedText("oc_floor") + "  |  Wall: " + selectedText("oc_wall") + "  |  Roof: " + selectedText("oc_roof"), "feature_oc"));
 		left.push(reviewRow("Additional Height", selectedText("add_height"), "feature_ad"));
 		left.push(reviewRow("Rear Flare", selectedText("rear_flare"), "feature_e"));
+		left.push(reviewRow("Ladder Rack", selectedText("ladder_rack"), "feature_e"));
 		left.push(reviewRow("Extended Tongue", selectedText("ext_tongue"), "feature_e"));
-		left.push(reviewRow("Spare Tire Mount", spareMountSummary(), "spare"));
-		left.push(reviewRow("Spare Tire", spareTireChoice(), "tire"));
+		
 
 		// Right column: the features, split in two.
 		const right = [];
+		left.push(reviewRow("Spare Tire Mount", spareMountSummary(), "spare"));
+		left.push(reviewRow("Spare Tire", spareTireChoice(), "tire"));
 		right.push(reviewRow("Exterior Features", exterior.length ? exterior.join(", ") : "None selected", "feature_e"));
 		right.push(reviewRow("Interior Features", interior.length ? interior.join(", ") : "None selected", "feature_i"));
 
@@ -862,6 +873,7 @@ if (uUseTex == 1) {
 			"Structure: Floor: " + selectedText("oc_floor") + " | Wall: " + selectedText("oc_wall") + " | Roof: " + selectedText("oc_roof"),
 			"Additional Height: " + selectedText("add_height"),
 			"Rear Flare: " + selectedText("rear_flare"),
+			"Ladder Rack: " + selectedText("ladder_rack"),
 			"Extended Tongue: " + selectedText("ext_tongue"),
 			"Spare Tire Mount: " + spareMountSummary(),
 			"Spare Tire: " + spareTireChoice(),
@@ -1619,6 +1631,8 @@ if (uUseTex == 1) {
 	let rearFlareLights = false;
 	let spareMounts = [];
 	let tongueAutoExtended = false;
+	let ladderRack = "none";
+	let ladderRackStart = 0, ladderRackCount = 0;
 	
 	function rebuildMesh() {
 		// Core dimensions

@@ -2817,6 +2817,42 @@ if (uUseTex == 1) {
 		}
 		trimCount = (pos.length / 3) - trimStart;
 
+		// LADDER RACK (roof cross bars + climbing ladder up the nose)
+		ladderRackStart = pos.length / 3;
+		if (ladderRack !== "none") {
+			const barH = (10 / 12) * UNITS_PER_FOOT;   // bars stand 10" off the roof
+			const tube = (1.5 / 12) * UNITS_PER_FOOT;  // 1.5" square tube
+			const inset = (4 / 12) * UNITS_PER_FOOT;   // uprights 4" in from each wall
+			// Cross bars: one near the back, one near the nose, middles on longer trailers
+			const barCount = dims.lengthFt >= 20 ? 4 : dims.lengthFt >= 14 ? 3 : 2;
+			for (let i = 0; i < barCount; i++) {
+				const t = barCount === 1 ? 0.5 : i / (barCount - 1);
+				const z = (zBack + 0.5 * UNITS_PER_FOOT) + t * ((zNoseBase - 0.5 * UNITS_PER_FOOT) - (zBack + 0.5 * UNITS_PER_FOOT));
+				// uprights
+				addRectBeam([xL + inset, yT, z], [xL + inset, yT + barH, z], tube, tube);
+				addRectBeam([xR - inset, yT, z], [xR - inset, yT + barH, z], tube, tube);
+				// cross bar across the roof
+				addRectBeam([xL + inset, yT + barH, z], [xR - inset, yT + barH, z], tube, tube);
+			}
+			// Climbing ladder flat on the right nose face
+			const edge = [0 - xR, 0, zApex - zNoseBase];
+			const edgeLen = Math.hypot(edge[0], edge[2]) || 1;
+			const ex = edge[0] / edgeLen, ez = edge[2] / edgeLen;
+			const cx = xR + edge[0] * 0.55 + nNoseR[0] * 0.03;
+			const cz = zNoseBase + edge[2] * 0.55 + nNoseR[2] * 0.03;
+			const halfW = (8 / 12) * UNITS_PER_FOOT;   // ladder 16" wide
+			const ladBot = yB + (6 / 12) * UNITS_PER_FOOT;
+			const ladTop = yT + barH;
+			// rails
+			addRectBeam([cx - ex * halfW, ladBot, cz - ez * halfW], [cx - ex * halfW, ladTop, cz - ez * halfW], tube, tube);
+			addRectBeam([cx + ex * halfW, ladBot, cz + ez * halfW], [cx + ex * halfW, ladTop, cz + ez * halfW], tube, tube);
+			// rungs every 12"
+			for (let y = ladBot + UNITS_PER_FOOT; y < ladTop - 0.01; y += UNITS_PER_FOOT) {
+				addRectBeam([cx - ex * halfW, y, cz - ez * halfW], [cx + ex * halfW, y, cz + ez * halfW], tube * 0.7, tube * 0.7);
+			}
+		}
+		ladderRackCount = (pos.length / 3) - ladderRackStart;
+
 		// Roof line geometry
 		roofLineStart = pos.length / 3;
 		for (let z = zStart; z >= zEnd - 1e-6; z -= ROOF_LINE_SPACING) {
@@ -3836,7 +3872,6 @@ if (uUseTex == 1) {
 			gl.uniform3f(uColor, ...BODY);
 			gl.drawArrays(gl.TRIANGLES, 0, bodyCount);
 
-
 			gl.uniform3f(uColor, ...TRIM_DOOR);
 			gl.drawArrays(gl.TRIANGLES, rearDoorTrimStart, rearDoorTrimCount);
 			gl.drawArrays(gl.TRIANGLES, rearBarStart, rearBarCount);
@@ -3934,6 +3969,13 @@ if (uUseTex == 1) {
 		gl.uniform3f(uColor, ...ROOF);
 		gl.drawArrays(gl.TRIANGLES, footStart, footCount);
 		gl.uniform1f(uAmbient, 0.25);
+
+		// ladder rack: aluminum silver, steel black
+		if (ladderRackCount > 0) {
+			if (ladderRack === "steel") gl.uniform3f(uColor, 0.08, 0.08, 0.08);
+			else gl.uniform3f(uColor, 0.78, 0.80, 0.83);
+			gl.drawArrays(gl.TRIANGLES, ladderRackStart, ladderRackCount);
+		}
 
 
 		if (outerFendRCount > 0 && !interiorView && !structurePreview) {

@@ -988,6 +988,14 @@ if (uUseTex == 1) {
 					extTongueSel.value = "101in";
 					tongueAutoForNose = true;
 				}
+				// Lock the requirements in while the extended nose is on
+				if (btnElectricJack) btnElectricJack.disabled = true;
+				if (extTongueSel) {
+					extTongueSel.querySelector('option[value="none"]').hidden = true;
+					extTongueSel.querySelector('option[value="none"]').disabled = true;
+					extTongueSel.querySelector('option[value="66in"]').hidden = true;
+					extTongueSel.querySelector('option[value="66in"]').disabled = true;
+				}
 			} else {
 				// Only undo what the code forced, not the customer's own picks
 				if (jackAutoSet && btnElectricJack) {
@@ -999,6 +1007,16 @@ if (uUseTex == 1) {
 					extTongueSel.value = "none";
 					tongueAutoForNose = false;
 				}
+				if (btnElectricJack) btnElectricJack.disabled = false;
+				if (extTongueSel) {
+					extTongueSel.querySelector('option[value="66in"]').hidden = false;
+					extTongueSel.querySelector('option[value="66in"]').disabled = false;
+					// Standard only comes back if no tongue spare is holding it hidden
+					if (!spareMounts.includes("tongue-l") && !spareMounts.includes("tongue-r")) {
+						extTongueSel.querySelector('option[value="none"]').hidden = false;
+						extTongueSel.querySelector('option[value="none"]').disabled = false;
+					}
+				}
 			}
 			rebuildMesh();
 		});
@@ -1008,7 +1026,6 @@ if (uUseTex == 1) {
 		extTongueSel.addEventListener("change", () => {
 			tongueAutoExtended = false;
 			tongueAutoForNose = false;
-			tongueAutoExtended = false;
 			rebuildMesh();
 		});
 	}

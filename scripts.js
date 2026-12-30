@@ -769,7 +769,9 @@ if (uUseTex == 1) {
 		feature_flare: "Rear Flare",
 		feature_escape: "Escape Door",
 		feature_ladder: "Ladder Rack",
-		feature_spare_inside: "Spare Tire Mount (Inside)"
+		feature_spare_inside: "Spare Tire Mount (Inside)",
+		feature_jack: "Electric Jack",
+		feature_nose: "Extended V-Nose (5')",
 	};
 
 	// Spare mount positions -> the words to show in the summary.
@@ -960,8 +962,52 @@ if (uUseTex == 1) {
 	const ocWallSel  = document.getElementById("oc_wall");
 	const ocRoofSel  = document.getElementById("oc_roof");
 	const extTongueSel = document.getElementById("ext_tongue");
+	const btnElectricJack = document.getElementById("btnElectricJack");
+	const btnExtendedNose = document.getElementById("btnExtendedNose");
+
+	if (btnElectricJack) {
+		btnElectricJack.addEventListener("change", () => {
+			electricJack = btnElectricJack.checked;
+			jackAutoSet = false; 
+			rebuildMesh();
+		});
+	}
+
+	if (btnExtendedNose) {
+		btnExtendedNose.addEventListener("change", () => {
+			extendedNose = btnExtendedNose.checked;
+			noseLenFt = extendedNose ? 5 : 2;
+			if (extendedNose) {
+				// Extended V-nose requires electric jack + 101" tongue (145" allowed)
+				if (btnElectricJack && !btnElectricJack.checked) {
+					btnElectricJack.checked = true;
+					electricJack = true;
+					jackAutoSet = true;
+				}
+				if (extTongueSel && (extTongueSel.value === "none" || extTongueSel.value === "66in")) {
+					extTongueSel.value = "101in";
+					tongueAutoForNose = true;
+				}
+			} else {
+				// Only undo what the code forced, not the customer's own picks
+				if (jackAutoSet && btnElectricJack) {
+					btnElectricJack.checked = false;
+					electricJack = false;
+					jackAutoSet = false;
+				}
+				if (tongueAutoForNose && extTongueSel) {
+					extTongueSel.value = "none";
+					tongueAutoForNose = false;
+				}
+			}
+			rebuildMesh();
+		});
+	}
+	
 	if (extTongueSel) {
 		extTongueSel.addEventListener("change", () => {
+			tongueAutoExtended = false;
+			tongueAutoForNose = false;
 			tongueAutoExtended = false;
 			rebuildMesh();
 		});
@@ -1630,6 +1676,10 @@ if (uUseTex == 1) {
 	let rearFlareLights = false;
 	let spareMounts = [];
 	let tongueAutoExtended = false;
+	let electricJack = false;
+	let extendedNose = false;
+	let jackAutoSet = false; 
+	let tongueAutoForNose = false; 
 	let ladderRack = "none";
 	let ladderRackStart = 0, ladderRackCount = 0;
 	

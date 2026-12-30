@@ -2587,6 +2587,10 @@ if (uUseTex == 1) {
 		// main jack
 		addDisc(jackX, jackY + jackHeight/2 + .123, jackZ, jackRadius + .004, "y", 32);
 		addCylinder(jackX, jackY + footHeight/2 - .01, jackZ, footRadius, footHeight, "y", 32);
+		// electric jack motor head (no light — may or may not be there)
+		if (electricJack) {
+			addBox(jackX, jackY + jackHeight/2 + 0.55 * UNITS_PER_FOOT, jackZ, 0.5 * UNITS_PER_FOOT, 0.85 * UNITS_PER_FOOT, 0.6 * UNITS_PER_FOOT);
+		}
 		jackCount = (pos.length / 3) - jackStart;
 
 		// small foot cylinder

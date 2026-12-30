@@ -662,6 +662,20 @@ if (uUseTex == 1) {
 		// Extended tongue (unwired option, but its select still resets)
 		if (extTongueSel) extTongueSel.value = "none";
 
+		// Electric jack + extended nose back to standard, unlocked
+		electricJack = false;
+		extendedNose = false;
+		jackAutoSet = false;
+		tongueAutoForNose = false;
+		if (btnElectricJack) { btnElectricJack.checked = false; btnElectricJack.disabled = false; }
+		if (btnExtendedNose) btnExtendedNose.checked = false;
+		if (extTongueSel) {
+			extTongueSel.querySelector('option[value="none"]').hidden = false;
+			extTongueSel.querySelector('option[value="none"]').disabled = false;
+			extTongueSel.querySelector('option[value="66in"]').hidden = false;
+			extTongueSel.querySelector('option[value="66in"]').disabled = false;
+		}
+
 		// Interior view back to exterior
 		interiorView = false;
 		if (btnInterior) btnInterior.textContent = "Interior View";

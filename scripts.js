@@ -2822,7 +2822,7 @@ if (uUseTex == 1) {
 		if (ladderRack !== "none") {
 			const barH = (10 / 12) * UNITS_PER_FOOT;  
 			const tube = (1.5 / 12) * UNITS_PER_FOOT; 
-			const inset = tube / 2; 
+			const inset = tube / 2;  
 			// Cross bars: one near the back, one near the nose, middles on longer trailers
 			const barCount = dims.lengthFt >= 20 ? 4 : dims.lengthFt >= 14 ? 3 : 2;
 			for (let i = 0; i < barCount; i++) {

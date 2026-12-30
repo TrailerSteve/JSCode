@@ -2820,14 +2820,14 @@ if (uUseTex == 1) {
 		// LADDER RACK (roof cross bars + climbing ladder up the nose)
 		ladderRackStart = pos.length / 3;
 		if (ladderRack !== "none") {
-			const barH = (10 / 12) * UNITS_PER_FOOT;   // bars stand 10" off the roof
-			const tube = (1.5 / 12) * UNITS_PER_FOOT;  // 1.5" square tube
-			const inset = (4 / 12) * UNITS_PER_FOOT;   // uprights 4" in from each wall
+			const barH = (10 / 12) * UNITS_PER_FOOT;  
+			const tube = (1.5 / 12) * UNITS_PER_FOOT; 
+			const inset = tube / 2; 
 			// Cross bars: one near the back, one near the nose, middles on longer trailers
 			const barCount = dims.lengthFt >= 20 ? 4 : dims.lengthFt >= 14 ? 3 : 2;
 			for (let i = 0; i < barCount; i++) {
 				const t = barCount === 1 ? 0.5 : i / (barCount - 1);
-				const z = (zBack + 0.5 * UNITS_PER_FOOT) + t * ((zNoseBase - 0.5 * UNITS_PER_FOOT) - (zBack + 0.5 * UNITS_PER_FOOT));
+				const z = (zBack + 0.5 * UNITS_PER_FOOT) + t * (zNoseBase - (zBack + 0.5 * UNITS_PER_FOOT));
 				// uprights
 				addRectBeam([xL + inset, yT, z], [xL + inset, yT + barH + (6 / 12) * UNITS_PER_FOOT, z], tube, tube);
 				addRectBeam([xR - inset, yT, z], [xR - inset, yT + barH + (6 / 12) * UNITS_PER_FOOT, z], tube, tube);

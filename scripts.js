@@ -2827,7 +2827,7 @@ if (uUseTex == 1) {
 			const barCount = dims.lengthFt >= 20 ? 4 : dims.lengthFt >= 14 ? 3 : 2;
 			for (let i = 0; i < barCount; i++) {
 				const t = barCount === 1 ? 0.5 : i / (barCount - 1);
-				const z = (zBack + 0.5 * UNITS_PER_FOOT) + t * (zNoseBase - (zBack + 0.5 * UNITS_PER_FOOT));
+				const z = (zBack + 0.5 * UNITS_PER_FOOT) + t * ((zNoseBase - 0.5 * UNITS_PER_FOOT) - (zBack + 0.5 * UNITS_PER_FOOT))
 				// uprights
 				addRectBeam([xL + inset, yT, z], [xL + inset, yT + barH + (6 / 12) * UNITS_PER_FOOT, z], tube, tube);
 				addRectBeam([xR - inset, yT, z], [xR - inset, yT + barH + (6 / 12) * UNITS_PER_FOOT, z], tube, tube);

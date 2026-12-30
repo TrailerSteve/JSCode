@@ -767,7 +767,6 @@ if (uUseTex == 1) {
 		feature_marker: "Additional Marker Lights",
 		feature_tail: "Additional Tail Lights (Requires 55\" Barlock)",
 		feature_flare: "Rear Flare",
-		feature_side: "24\" Wide Side Door",
 		feature_escape: "Escape Door",
 		feature_ladder: "Ladder Rack",
 		feature_spare_inside: "Spare Tire Mount (Inside)"
@@ -3754,10 +3753,8 @@ if (uUseTex == 1) {
 		const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
 		const L = Number(lengthSelect.value);
 		lastFrameTime = now;
-		// The side door shows on longer trailers by default, but on an 8' trailer
-		// it only shows when the customer ticks the 24" Wide Side Door option.
-		const sideDoorChosen = document.querySelector("input[name='feature_side']")?.checked || false;
-		const showSideDoor = (L !== 8) || sideDoorChosen;
+		
+		const showSideDoor = (L !== 8) 
 
 		// FPS counter: refresh the HUD about twice a second
 		fpsFrames++;

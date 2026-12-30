@@ -1731,7 +1731,7 @@ if (uUseTex == 1) {
 		const Nft = Math.min(Math.max(2, noseLenFt), safeMax);
 		const N = Nft * UNITS_PER_FOOT;
 		const zBack = -L * 0.5;
-		const zApex =  L * 0.5;
+		const zApex =  L * 0.5 + Math.max(0, Nft - 2) * UNITS_PER_FOOT;
 		const zNoseBase = zApex - N;
 		const xL = -W * 0.5;
 		const xR =  W * 0.5;
